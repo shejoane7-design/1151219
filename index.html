@@ -1,1 +1,2718 @@
-hi
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f3e9">
+<title>食刻選｜今天吃什麼？</title>
+
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f3e9;
+  --card: #fffdf6;
+  --ink: #28362d;
+  --muted: #697268;
+  --line: #ded9c9;
+  --red: #cf4d33;
+  --red-dark: #ac3a25;
+  --red-light: #fae2d6;
+  --green: #426a54;
+  --shadow: #e6dfcf;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Noto Sans TC", "Microsoft JhengHei",
+    "PingFang TC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #4b8061;
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* 頂部導覽 */
+
+.topbar {
+  height: 74px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  max-width: 1200px;
+  height: 100%;
+  margin: auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  border-radius: 14px;
+  color: #fff8e8;
+  transform: rotate(-4deg);
+  box-shadow: 0 2px 0 #a93724;
+}
+
+.brand-mark svg {
+  width: 30px;
+  height: 30px;
+}
+
+.brand-name {
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.brand-en {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.nav {
+  align-self: stretch;
+  display: flex;
+  gap: 26px;
+}
+
+.nav-button {
+  position: relative;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 3px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.nav-button .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.nav-button[aria-current="page"] {
+  color: var(--red);
+}
+
+.nav-button[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--red);
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* 主標題 */
+
+.page {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 24px 32px;
+}
+
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 35px 0 26px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--red);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 3px;
+  background: var(--red);
+  border-radius: 4px;
+}
+
+h1, h2, p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(43px, 5.7vw, 74px);
+  letter-spacing: -.045em;
+  line-height: 1.18;
+  font-weight: 900;
+  margin: 7px 0;
+}
+
+.title-accent {
+  color: var(--red);
+}
+
+.intro-copy {
+  font-size: 17px;
+  color: var(--muted);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.date-badge {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #eee9db;
+  border: 1px solid var(--line);
+  color: #596351;
+  border-radius: 100px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+
+.date-badge .icon {
+  width: 17px;
+  height: 17px;
+}
+
+/* 主要版面 */
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  box-shadow: 0 4px 0 var(--shadow);
+  min-width: 0;
+}
+
+.wheel-card {
+  padding: 23px 25px 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-title {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: .015em;
+  line-height: 1.25;
+}
+
+.card-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.section-mark {
+  color: var(--red);
+  width: 24px;
+  height: 24px;
+}
+
+/* 分類按鈕 */
+
+.filter-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.filter-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 100px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.chip:hover {
+  background: #f2edde;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+
+/* 餐點轉盤 */
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 340px;
+  margin: 14px 0 12px;
+  border-radius: 17px;
+  background-color: #f9f4e7;
+  background-image: radial-gradient(#ded3ba 1px, transparent 1px);
+  background-size: 17px 17px;
+  border: 1px solid #eee5d2;
+  overflow: hidden;
+}
+
+.wheel-wrap {
+  position: relative;
+  width: min(78%, 350px);
+  aspect-ratio: 1;
+}
+
+.wheel-rotor {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 5px 0 rgba(68, 51, 29, .15));
+}
+
+.wheel-rotor.spinning {
+  transition: transform 4.1s cubic-bezier(.12, .68, .12, 1);
+}
+
+.wheel-rotor svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.pointer {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 35px;
+  height: 39px;
+  z-index: 2;
+  filter: drop-shadow(0 2px 1px rgba(55, 39, 20, .24));
+}
+
+.spark {
+  position: absolute;
+  width: 29px;
+  height: 29px;
+  pointer-events: none;
+}
+
+.spark-one {
+  left: 8%;
+  top: 24%;
+  color: var(--red);
+  transform: rotate(12deg);
+}
+
+.spark-two {
+  right: 8%;
+  bottom: 22%;
+  color: #c39339;
+  width: 35px;
+  height: 35px;
+  transform: rotate(-12deg);
+}
+
+.spark-three {
+  left: 15%;
+  bottom: 18%;
+  color: #95a68a;
+  width: 15px;
+  height: 15px;
+}
+
+.action-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.primary {
+  background: var(--red);
+  color: #fffaf0;
+  border: 1px solid var(--red-dark);
+  border-radius: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-shadow: 0 3px 0 var(--red-dark);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--red-dark);
+}
+
+.spin-button {
+  min-width: 210px;
+  padding: 12px 25px;
+  font-size: 18px;
+}
+
+.result-status {
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 21px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.result-status strong {
+  color: var(--red-dark);
+  font-size: 16px;
+}
+
+/* 餐點清單 */
+
+.list-card {
+  padding: 23px 21px 17px;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.count {
+  color: var(--green);
+  background: #e5eddf;
+  border-radius: 100px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.add-button {
+  border: 1px solid #e4a58d;
+  color: var(--red-dark);
+  border-radius: 10px;
+  background: var(--red-light);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 8px 11px;
+  white-space: nowrap;
+}
+
+.add-button:hover:not(:disabled) {
+  background: #f8d0be;
+}
+
+.add-button .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.meal-list {
+  margin-top: 13px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.meal-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 2px;
+  text-align: left;
+  flex: 0 0 auto;
+  min-height: 55px;
+  border-radius: 0;
+}
+
+.meal-row:hover:not(:disabled) {
+  background: #f5efdf;
+}
+
+.food-tile {
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid rgba(67, 56, 36, .09);
+}
+
+.food-tile svg {
+  width: 37px;
+  height: 37px;
+}
+
+.meal-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.meal-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.meal-category {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.category-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
+.edit-icon {
+  width: 16px;
+  height: 16px;
+  color: #798073;
+  margin-right: 4px;
+}
+
+.list-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 13px;
+}
+
+.list-tip .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* 抽選紀錄 */
+
+.history-card {
+  padding: 25px;
+  min-height: 300px;
+}
+
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.secondary:hover:not(:disabled) {
+  background: #f0ebdb;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.history-time {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  padding: 36px 12px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.empty-state .icon {
+  width: 36px;
+  height: 36px;
+  color: var(--red);
+  margin-bottom: 4px;
+}
+
+.empty-state strong {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+/* 頁尾 */
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 20px;
+  line-height: 1.5;
+}
+
+.footer-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* 新增與編輯視窗 */
+
+dialog {
+  width: min(420px, calc(100% - 32px));
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 23px;
+  box-shadow: 0 14px 45px rgba(36, 35, 25, .22);
+}
+
+dialog::backdrop {
+  background: rgba(36, 40, 29, .38);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.icon-button {
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+
+.icon-button:hover {
+  background: #eee8d9;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  border: 1px solid #cfc9b9;
+  color: var(--ink);
+  background: #fffdf8;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.dialog-actions .primary {
+  padding: 9px 16px;
+  box-shadow: none;
+}
+
+.danger-link {
+  color: var(--red-dark);
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 0;
+  margin-right: auto;
+}
+
+.confirm-copy {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* 操作提示 */
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  background: var(--ink);
+  color: var(--card);
+  border-radius: 100px;
+  padding: 10px 17px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+  font-size: 14px;
+  font-weight: 700;
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+
+/* 平板與手機 */
+
+@media (min-width: 900px) {
+  .wheel-wrap {
+    width: min(70%, 360px);
+  }
+}
+
+@media (max-width: 800px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1.35fr) minmax(255px, 1fr);
+    gap: 14px;
+  }
+
+  .wheel-card, .list-card {
+    padding: 17px 15px;
+  }
+
+  .card-title {
+    font-size: 21px;
+  }
+
+  .wheel-wrap {
+    width: min(86%, 330px);
+  }
+
+  .stage {
+    min-height: 285px;
+  }
+
+  .spark-one {
+    left: 3%;
+  }
+
+  .spark-two {
+    right: 3%;
+  }
+}
+
+@media (max-width: 670px) {
+  .topbar {
+    height: 64px;
+  }
+
+  .topbar-inner, .page {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .brand-mark {
+    width: 37px;
+    height: 37px;
+    border-radius: 12px;
+  }
+
+  .brand-name {
+    font-size: 20px;
+  }
+
+  .brand-en {
+    font-size: 8px;
+  }
+
+  .nav {
+    gap: 12px;
+  }
+
+  .nav-button {
+    font-size: 13px;
+    gap: 4px;
+  }
+
+  .nav-button .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .intro {
+    padding: 25px 0 18px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .intro-copy {
+    font-size: 15px;
+  }
+
+  .date-badge {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .wheel-card, .list-card, .history-card {
+    padding: 17px;
+    border-radius: 19px;
+  }
+
+  .stage {
+    min-height: 0;
+    padding: 9px 0;
+  }
+
+  .wheel-wrap {
+    width: min(83%, 330px);
+  }
+
+  .list-card {
+    min-height: 0;
+  }
+
+  .footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-rotor.spinning {
+    transition: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SVG 圖示 -->
+
+<svg class="svg-defs"
+     xmlns="http://www.w3.org/2000/svg"
+     aria-hidden="true">
+
+  <symbol id="i-bowl" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor"
+       stroke-width="2.1"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+      <path d="M3 16h26c-1 7-6 11-13 11S4 23 3 16Z"/>
+      <path d="M10 28h12M10 12c-3-3 3-4 0-7
+               M16 12c-3-3 3-5 0-8
+               M22 12c-3-3 3-4 0-7"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-wheel" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <circle cx="12" cy="12" r="2"/>
+    <path d="M12 3v7m0 4v7M3 12h7m4 0h7
+             M5.6 5.6l5 5m2.8 2.8 5 5
+             m0-12.8-5 5m-2.8 2.8-5 5"/>
+  </symbol>
+
+  <symbol id="i-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+  </symbol>
+
+  <symbol id="i-calendar" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="16" rx="3"/>
+    <path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2"/>
+  </symbol>
+
+  <symbol id="i-shuffle" viewBox="0 0 24 24">
+    <path d="M3 6h3c5 0 7 12 12 12h3
+             m-4-4 4 4-4 4
+             M3 18h3c1.7 0 3.1-1.4 4.4-3.4
+             M14 9.4C15.2 7.3 16.5 6 18 6h3
+             m-4-4 4 4-4 4"/>
+  </symbol>
+
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+
+  <symbol id="i-edit" viewBox="0 0 24 24">
+    <path d="m4 20 4.2-.9L20 7.3 16.7 4 4.9 15.8 4 20Z
+             m10.8-14 3.3 3.3"/>
+  </symbol>
+
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="m6 6 12 12M18 6 6 18"/>
+  </symbol>
+
+  <symbol id="i-save" viewBox="0 0 24 24">
+    <path d="M5 3h12l4 4v14H3V3h2Z
+             m2 0v6h10V3M7 21v-8h10v8"/>
+  </symbol>
+
+  <symbol id="i-spark" viewBox="0 0 32 32">
+    <path d="M16 1c1.8 9 5 12.4 15 15
+             -10 2.3-13.2 6.2-15 15
+             C13.8 22 10.2 18.5 1 16
+             10.4 13.3 13.9 9.8 16 1Z"
+          fill="currentColor" stroke="none"/>
+  </symbol>
+
+</svg>
+
+<!-- 頂部導覽 -->
+
+<header class="topbar">
+  <div class="topbar-inner">
+
+    <button class="brand" id="home-brand"
+            aria-label="食刻選，回到抽選轉盤">
+      <span class="brand-mark">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-bowl"/>
+        </svg>
+      </span>
+
+      <span>
+        <span class="brand-name">食刻選</span>
+        <span class="brand-en">MEAL PICKER</span>
+      </span>
+    </button>
+
+    <nav class="nav" aria-label="主要導覽">
+
+      <button class="nav-button"
+              data-view="picker"
+              aria-current="page">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-wheel"/>
+        </svg>
+        抽選轉盤
+      </button>
+
+      <button class="nav-button" data-view="history">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-clock"/>
+        </svg>
+        抽選紀錄
+      </button>
+
+    </nav>
+  </div>
+</header>
+
+<!-- 網站主內容 -->
+
+<main class="page">
+
+  <section class="intro" aria-labelledby="page-title">
+    <div>
+      <div class="eyebrow">DAILY MEAL PICKER</div>
+
+      <h1 id="page-title">
+        今天<span class="title-accent">吃什麼</span>？
+      </h1>
+
+      <p class="intro-copy" id="intro-copy">
+        選不出下一餐？轉一下，今天就吃它。
+      </p>
+    </div>
+
+    <div class="date-badge">
+      <svg class="icon" aria-hidden="true">
+        <use href="#i-calendar"/>
+      </svg>
+      <span id="today"></span>
+    </div>
+  </section>
+
+  <!-- 抽選頁面 -->
+
+  <section id="picker-view"
+           class="dashboard"
+           aria-label="餐點抽選與管理">
+
+    <article class="card wheel-card">
+
+      <div class="card-heading">
+        <div>
+          <h2 class="card-title">餐點轉盤</h2>
+          <p class="card-subtitle">
+            從你的餐點清單中隨機抽一道
+          </p>
+        </div>
+
+        <svg class="icon section-mark" aria-hidden="true">
+          <use href="#i-wheel"/>
+        </svg>
+      </div>
+
+      <div class="filter-area">
+        <span class="filter-label">抽選範圍</span>
+
+        <div id="filters"
+             class="filters"
+             aria-label="選擇餐點分類">
+        </div>
+      </div>
+
+      <div class="stage">
+
+        <svg class="spark spark-one" aria-hidden="true">
+          <use href="#i-spark"/>
+        </svg>
+
+        <svg class="spark spark-two" aria-hidden="true">
+          <use href="#i-spark"/>
+        </svg>
+
+        <svg class="spark spark-three" aria-hidden="true">
+          <use href="#i-spark"/>
+        </svg>
+
+        <div class="wheel-wrap">
+
+          <div id="wheel-rotor"
+               class="wheel-rotor"
+               role="img"
+               aria-label="餐點抽選轉盤">
+          </div>
+
+          <svg class="pointer"
+               viewBox="0 0 36 40"
+               aria-hidden="true">
+
+            <path d="M3 5Q3 2 7 2h22q4 0 4 4
+                     l-13 29q-2 4-4 0L3 7Z"
+                  fill="#cf4d33"
+                  stroke="#fff9e9"
+                  stroke-width="2.5"
+                  stroke-linejoin="round"/>
+
+            <circle cx="18" cy="9" r="3" fill="#f9e6b8"/>
+
+          </svg>
+
+        </div>
+      </div>
+
+      <div class="action-area">
+
+        <button class="primary spin-button" id="spin">
+
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-shuffle"/>
+          </svg>
+
+          <span id="spin-label">開始抽選</span>
+
+        </button>
+
+        <div class="result-status"
+             id="result-status"
+             role="status"
+             aria-live="polite">
+        </div>
+
+      </div>
+
+    </article>
+
+    <!-- 右側餐點清單 -->
+
+    <aside class="card list-card"
+           aria-labelledby="list-title">
+
+      <div class="card-heading">
+
+        <div class="list-heading">
+          <h2 class="card-title" id="list-title">
+            我的餐點
+          </h2>
+
+          <span id="meal-count" class="count"></span>
+        </div>
+
+        <button id="add-meal" class="add-button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-plus"/>
+          </svg>
+          新增
+        </button>
+
+      </div>
+
+      <div class="meal-list" id="meal-list"></div>
+
+      <p class="list-tip">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-edit"/>
+        </svg>
+        點選餐點即可編輯
+      </p>
+
+    </aside>
+
+  </section>
+
+  <!-- 歷史紀錄頁面 -->
+
+  <section id="history-view"
+           class="card history-card"
+           aria-labelledby="history-title"
+           hidden>
+
+    <div class="history-head">
+
+      <div>
+        <h2 class="card-title" id="history-title">
+          抽選紀錄
+        </h2>
+
+        <p class="card-subtitle">
+          查看之前抽到的餐點
+        </p>
+      </div>
+
+      <button id="clear-history" class="secondary">
+        清除紀錄
+      </button>
+
+    </div>
+
+    <div id="history-list"></div>
+
+  </section>
+
+  <!-- 頁尾 -->
+
+  <footer class="footer">
+
+    <span>食刻選 · 讓每一餐輕鬆決定</span>
+
+    <span class="footer-note">
+
+      <svg class="icon" aria-hidden="true">
+        <use href="#i-save"/>
+      </svg>
+
+      <span id="storage-note">
+        餐點與紀錄儲存在此瀏覽器
+      </span>
+
+    </span>
+
+  </footer>
+
+</main>
+
+<!-- 新增及編輯餐點 -->
+
+<dialog id="meal-dialog"
+        aria-labelledby="dialog-title">
+
+  <form id="meal-form">
+
+    <div class="dialog-head">
+
+      <h2 class="card-title" id="dialog-title">
+        新增餐點
+      </h2>
+
+      <button type="button"
+              class="icon-button"
+              id="close-meal"
+              aria-label="關閉">
+
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-close"/>
+        </svg>
+
+      </button>
+
+    </div>
+
+    <div class="field">
+
+      <label for="meal-name">餐點名稱</label>
+
+      <input id="meal-name"
+             name="meal-name"
+             maxlength="24"
+             required
+             placeholder="例如：蛋炒飯"
+             autocomplete="off">
+
+    </div>
+
+    <div class="field">
+
+      <label for="meal-category">餐點分類</label>
+
+      <select id="meal-category" name="meal-category">
+        <option>中式</option>
+        <option>日式</option>
+        <option>西式</option>
+        <option>輕食</option>
+        <option>其他</option>
+      </select>
+
+    </div>
+
+    <div class="dialog-actions">
+
+      <button type="button"
+              id="delete-meal"
+              class="danger-link"
+              hidden>
+        刪除餐點
+      </button>
+
+      <button type="button"
+              id="cancel-meal"
+              class="secondary">
+        取消
+      </button>
+
+      <button type="submit" class="primary">
+        儲存餐點
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+
+<!-- 刪除確認 -->
+
+<dialog id="confirm-dialog"
+        aria-labelledby="confirm-title">
+
+  <div class="dialog-head">
+    <h2 class="card-title" id="confirm-title">
+      確認刪除
+    </h2>
+  </div>
+
+  <p class="confirm-copy" id="confirm-copy"></p>
+
+  <div class="dialog-actions">
+
+    <button class="secondary" id="confirm-cancel">
+      取消
+    </button>
+
+    <button class="primary" id="confirm-accept">
+      確認刪除
+    </button>
+
+  </div>
+
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+"use strict";
+
+const $ = function (id) {
+  return document.getElementById(id);
+};
+
+const categories = [
+  "中式", "日式", "西式", "輕食", "其他"
+];
+
+const colors = {
+  "中式": ["#df775b", "#f6d6c4"],
+  "日式": ["#c18b36", "#f8e5b3"],
+  "西式": ["#638469", "#dce9cf"],
+  "輕食": ["#5c8783", "#d8e8df"],
+  "其他": ["#857293", "#e9ddec"]
+};
+
+const wheelColors = [
+  "#f3aa8e",
+  "#f3cf72",
+  "#b5cf9a",
+  "#eaa385",
+  "#9ec6b8",
+  "#efbd7d",
+  "#b4caa4",
+  "#edaa91"
+];
+
+/* 餐點插畫 */
+
+const foodArt = {
+
+  noodles: `
+    <path d="M8 35h48c-2 15-11 22-24 22S10 50 8 35Z"
+          fill="#db7454"/>
+    <path d="M9 35c0-6 10-11 23-11s23 5 23 11
+             -10 10-23 10S9 41 9 35Z"
+          fill="#f4d381"/>
+    <path d="M15 33c5-5 9 4 14 0s9 4 15 0
+             m-26 6c5-4 9 3 14-1s8 2 13-1"
+          fill="none" stroke="#a76f36"/>
+    <path d="m18 27 5-4 7 4-3 6-7-1Z"
+          fill="#a45b3d"/>
+    <path d="m37 27 5-5 7 3-2 6-7 2Z"
+          fill="#a45b3d"/>
+    <path d="m39 13 15-8m-12 12L58 9" fill="none"/>
+    <path d="M19 48c7 5 19 6 27 0"
+          fill="none" stroke="#f4b69a"/>
+  `,
+
+  curry: `
+    <ellipse cx="32" cy="43" rx="27" ry="13"
+             fill="#a9c6b1"/>
+    <ellipse cx="32" cy="38" rx="27" ry="14"
+             fill="#f9e9be"/>
+    <path d="M29 26c14-6 27 2 27 12
+             0 9-13 14-28 12-5-2-8-7-7-12Z"
+          fill="#ca8145"/>
+    <path d="M8 37c0-9 8-16 19-16
+             10 0 16 5 18 13-4 2-11 3-15 7
+             -7 7-17 6-22-4Z"
+          fill="#fff5d8"/>
+    <path d="m15 31 3-2m3 7 3-2m6-7 3 2m3 8 3-1"
+          fill="none" stroke="#ad9870"/>
+    <path d="m38 30 5-2 4 4-3 4-5-1Zm7 10 5-2 3 4-5 3Z"
+          fill="#e9aa59"/>
+  `,
+
+  pasta: `
+    <ellipse cx="32" cy="43" rx="28" ry="13"
+             fill="#aac6b3"/>
+    <ellipse cx="32" cy="38" rx="28" ry="15"
+             fill="#f8ebc9"/>
+    <path d="M12 38c5-13 15-16 23-13
+             10-4 18 4 18 14-8 8-31 12-41-1Z"
+          fill="#e8a44c"/>
+    <path d="M17 37c4-7 7-8 12-8
+             11 0 12 11 19 8
+             m-28 4c8-10 13-12 22-8
+             m-17 12c5-8 15-10 22-5
+             m-13 4c5-2 11-3 15-2"
+          fill="none" stroke="#a76532"/>
+    <circle cx="35" cy="27" r="4" fill="#d65d42"/>
+    <path d="M35 23c1-5 6-7 10-6-1 5-5 8-10 6Z"
+          fill="#6d9661"/>
+  `,
+
+  dumplings: `
+    <path d="M5 43c10-4 42-5 54 0
+             -4 9-13 13-27 13S9 52 5 43Z"
+          fill="#d99162"/>
+    <ellipse cx="32" cy="42" rx="27" ry="10"
+             fill="#f4d599"/>
+    <path d="M8 37c2-8 8-14 17-13
+             8 2 11 9 11 15-9 6-21 5-28-2Z"
+          fill="#f6e5bd"/>
+    <path d="m14 32 4 4m1-9 4 6m2-7 3 7"
+          fill="none" stroke="#ad885c"/>
+    <path d="M28 39c2-11 9-18 18-17
+             7 1 12 7 14 16-9 7-24 7-32 1Z"
+          fill="#fff0cc"/>
+    <path d="m35 32 4 4m1-10 4 7m2-8 3 7m2-5 3 6"
+          fill="none" stroke="#ad885c"/>
+  `,
+
+  salad: `
+    <path d="M7 35h50c-2 14-11 22-25 22S9 49 7 35Z"
+          fill="#88a897"/>
+    <path d="M8 36c-3-6 1-12 8-12
+             -1-6 6-9 12-6 4-8 13-6 16 0
+             7-2 14 3 12 9 6 3 5 9 0 12
+             -15 6-33 6-48-3Z"
+          fill="#a8c575"/>
+    <path d="m13 31 9-4 4 8-9 4Zm20-9 9 3-2 9-9-2Z"
+          fill="#6f9a58"/>
+    <circle cx="24" cy="24" r="4" fill="#df6c4c"/>
+    <circle cx="45" cy="33" r="5" fill="#df6c4c"/>
+    <path d="m25 36 9-5 5 7-9 3Z"
+          fill="#f1d297"/>
+    <path d="M15 45c8 6 24 8 34 0"
+          fill="none" stroke="#c5d9c6"/>
+  `,
+
+  burger: `
+    <path d="M8 28c2-12 11-19 24-19s23 7 24 19Z"
+          fill="#e6a652"/>
+    <path d="m18 20 3-2m8-3 3 1m8 1 3 2m-13 4 3-1"
+          fill="none" stroke="#fff0c3"/>
+    <path d="M8 30c5 3 8-4 13-1s7 4 12 1
+             8 3 13 0 7 1 10 0l-3 7H12Z"
+          fill="#91ae67"/>
+    <path d="M10 36h44l-2 8H12Z"
+          fill="#985a38"/>
+    <path d="m10 35 16 1 8 6 8-6 12-1"
+          fill="#efbd54"/>
+    <path d="M11 45h42c0 7-5 10-11 10H22
+             c-7 0-11-4-11-10Z"
+          fill="#e7a456"/>
+  `,
+
+  sushi: `
+    <path d="M7 28c0-6 8-11 18-11s18 5 18 11v16
+             c0 7-8 11-18 11S7 50 7 44Z"
+          fill="#466f54"/>
+    <ellipse cx="25" cy="28" rx="18" ry="11"
+             fill="#f9e9c9"/>
+    <path d="m17 25 8-4 9 5-6 6-9-1Z"
+          fill="#e78b64"/>
+    <path d="M34 42c0-5 6-9 13-9s13 4 13 9v7
+             c0 5-6 9-13 9s-13-4-13-9Z"
+          fill="#f5dfb6"/>
+    <path d="M34 41c0-6 7-10 14-10
+             7 0 12 5 12 10-6 6-20 6-26 0Z"
+          fill="#e88662"/>
+    <path d="m40 37 9 8m-4-12 10 8"
+          fill="none" stroke="#f8bc96"/>
+  `,
+
+  sandwich: `
+    <path d="m6 38 25-22 28 25-29 14Z"
+          fill="#d89751"/>
+    <path d="m6 34 24-21 29 24-29 14Z"
+          fill="#8eaf68"/>
+    <path d="m7 30 23-20 29 23-29 14Z"
+          fill="#e39170"/>
+    <path d="m6 25 24-19 29 23-29 15Z"
+          fill="#f2c888"/>
+    <path d="m12 25 18-14 22 18-23 11Z"
+          fill="#fae6b4"/>
+    <path d="m22 25 3-3m5 8 3-3m2-8 3 3"
+          fill="none" stroke="#c49c66"/>
+  `,
+
+  bowl: `
+    <path d="M7 34h50c-2 15-12 23-25 23S9 49 7 34Z"
+          fill="#d88a62"/>
+    <ellipse cx="32" cy="34" rx="25" ry="10"
+             fill="#f3d593"/>
+    <path d="M18 31c5-5 10 5 15 0s8 3 14 0"
+          fill="none" stroke="#a77745"/>
+    <path d="M20 21c-4-5 4-7 0-12
+             m12 12c-4-5 4-8 0-14
+             m12 14c-4-5 4-7 0-12"
+          fill="none" stroke="#65876a"/>
+  `
+};
+
+function artMarkup(key) {
+  return `
+    <g stroke="#493e30"
+       stroke-width="2.2"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+      ${foodArt[key] || foodArt.bowl}
+    </g>
+  `;
+}
+
+function foodSvg(key) {
+  return `
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      ${artMarkup(key)}
+    </svg>
+  `;
+}
+
+function findArt(name) {
+
+  const pairs = [
+    [/義大利|意大利|通心粉|焗烤/, "pasta"],
+    [/麵|拉麵|烏龍/, "noodles"],
+    [/咖哩|咖喱/, "curry"],
+    [/餃|鍋貼|包子|餛飩/, "dumplings"],
+    [/沙拉|蔬菜/, "salad"],
+    [/漢堡|堡/, "burger"],
+    [/壽司|生魚/, "sushi"],
+    [/三明治|吐司|厚片/, "sandwich"]
+  ];
+
+  for (const pair of pairs) {
+    if (pair[0].test(name)) {
+      return pair[1];
+    }
+  }
+
+  return "bowl";
+}
+
+/* 預設餐點 */
+
+const initialMeals = [
+  ["牛肉麵", "中式"],
+  ["咖哩飯", "日式"],
+  ["義大利麵", "西式"],
+  ["水餃", "中式"],
+  ["雞肉沙拉", "輕食"],
+  ["漢堡", "西式"],
+  ["壽司", "日式"],
+  ["三明治", "輕食"]
+];
+
+const storageKey = "meal-picker-data-v1";
+
+let uidCounter = 0;
+
+function uid() {
+  uidCounter += 1;
+
+  return Date.now().toString(36)
+    + "-"
+    + uidCounter.toString(36)
+    + "-"
+    + Math.random().toString(36).slice(2, 7);
+}
+
+function defaultData() {
+
+  return {
+    meals: initialMeals.map(function (m) {
+      return {
+        id: uid(),
+        name: m[0],
+        category: m[1]
+      };
+    }),
+
+    history: []
+  };
+}
+
+/* 瀏覽器自動儲存 */
+
+let storageAvailable = true;
+
+function loadData() {
+
+  try {
+
+    const raw = localStorage.getItem(storageKey);
+
+    if (raw) {
+
+      const data = JSON.parse(raw);
+
+      if (
+        Array.isArray(data.meals) &&
+        Array.isArray(data.history)
+      ) {
+
+        return {
+
+          meals: data.meals.filter(function (m) {
+            return m &&
+              typeof m.id === "string" &&
+              typeof m.name === "string" &&
+              categories.includes(m.category);
+          }),
+
+          history: data.history.filter(function (h) {
+            return h &&
+              typeof h.name === "string" &&
+              categories.includes(h.category) &&
+              Number.isFinite(h.time);
+          })
+
+        };
+
+      }
+
+    }
+
+  } catch (e) {
+    storageAvailable = false;
+  }
+
+  return defaultData();
+}
+
+let data = loadData();
+
+function saveData() {
+
+  try {
+
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(data)
+    );
+
+    storageAvailable = true;
+
+  } catch (e) {
+
+    storageAvailable = false;
+
+  }
+
+  $("storage-note").textContent = storageAvailable
+    ? "餐點與紀錄儲存在此瀏覽器"
+    : "瀏覽器無法儲存，重新開啟後紀錄可能消失";
+
+}
+
+/* 網站狀態 */
+
+let filter = "全部";
+let spinning = false;
+let rotation = 0;
+let result = null;
+let editingId = null;
+
+let pendingAction = null;
+let pendingCancel = null;
+let toastTimer;
+
+function toast(message) {
+
+  $("toast").textContent = message;
+  $("toast").hidden = false;
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(function () {
+    $("toast").hidden = true;
+  }, 2400);
+
+}
+
+function svgIcon(name, cls) {
+
+  return `
+    <svg class="icon ${cls || ""}" aria-hidden="true">
+      <use href="#i-${name}"/>
+    </svg>
+  `;
+
+}
+
+/* 餐點分類 */
+
+function candidates() {
+
+  return filter === "全部"
+    ? data.meals
+    : data.meals.filter(function (m) {
+        return m.category === filter;
+      });
+
+}
+
+function renderFilters() {
+
+  const root = $("filters");
+
+  root.replaceChildren();
+
+  const visibleCategories = categories.filter(function (c) {
+
+    return c !== "其他" ||
+      data.meals.some(function (m) {
+        return m.category === c;
+      });
+
+  });
+
+  ["全部"].concat(visibleCategories).forEach(function (category) {
+
+    const button = document.createElement("button");
+
+    button.className = "chip";
+    button.textContent = category;
+
+    button.setAttribute(
+      "aria-pressed",
+      String(category === filter)
+    );
+
+    button.disabled = spinning;
+
+    button.addEventListener("click", function () {
+
+      if (spinning || filter === category) {
+        return;
+      }
+
+      filter = category;
+      result = null;
+
+      renderFilters();
+      renderWheel();
+      renderStatus();
+
+    });
+
+    root.append(button);
+
+  });
+
+}
+
+/* SVG 轉盤繪製 */
+
+function polar(r, angle) {
+
+  const a = angle * Math.PI / 180;
+
+  return [
+    200 + r * Math.cos(a),
+    200 + r * Math.sin(a)
+  ];
+
+}
+
+function point(p) {
+
+  return p[0].toFixed(3)
+    + " "
+    + p[1].toFixed(3);
+
+}
+
+function escapeText(text) {
+
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+}
+
+function renderWheel() {
+
+  const meals = candidates();
+  const n = meals.length;
+  const rotor = $("wheel-rotor");
+
+  rotor.classList.remove("spinning");
+
+  rotation = 0;
+
+  rotor.style.transform = "rotate(0deg)";
+
+  let svg = `
+    <svg viewBox="0 0 400 400"
+         xmlns="http://www.w3.org/2000/svg"
+         aria-hidden="true">
+
+      <circle cx="200" cy="200" r="188"
+              fill="#473e31"/>
+
+      <circle cx="200" cy="200" r="184"
+              fill="#e0b266"
+              stroke="#473e31"
+              stroke-width="2"/>
+
+      <circle cx="200" cy="200" r="173"
+              fill="#ead7a7"
+              stroke="#473e31"
+              stroke-width="2"/>
+  `;
+
+  const step = n ? 360 / n : 360;
+
+  if (n === 1) {
+
+    svg += `
+      <circle cx="200" cy="200" r="170"
+              fill="${wheelColors[0]}"
+              stroke="#473e31"
+              stroke-width="2"/>
+    `;
+
+  } else if (n > 1) {
+
+    for (let i = 0; i < n; i++) {
+
+      const start = -90 + i * step;
+      const end = start + step;
+
+      svg += `
+        <path
+          d="M200 200
+             L${point(polar(170, start))}
+             A170 170 0 ${step > 180 ? 1 : 0} 1
+             ${point(polar(170, end))}
+             Z"
+          fill="${wheelColors[i % wheelColors.length]}"
+          stroke="#5b4935"
+          stroke-width="1.6"/>
+      `;
+
+    }
+
+  }
+
+  /* 每個扇形的餐點圖案 */
+
+  if (n) {
+
+    for (let i = 0; i < n; i++) {
+
+      const phi = (i + .5) * step;
+
+      const flip = phi > 90 && phi < 270;
+
+      const scale = n <= 8
+        ? 1
+        : Math.max(.40, Math.min(1, 8 / n));
+
+      const meal = meals[i];
+
+      const nameChars = Array.from(meal.name);
+
+      const shortName = nameChars
+        .slice(0, 7)
+        .join("") + (nameChars.length > 7 ? "…" : "");
+
+      svg += `
+        <g transform="
+          translate(200 200)
+          rotate(${phi})
+          translate(0 -121)
+          rotate(${flip ? 180 : 0})
+          scale(${scale})">
+
+          <svg x="-21" y="-32"
+               width="42" height="42"
+               viewBox="0 0 64 64">
+
+            ${artMarkup(findArt(meal.name))}
+
+          </svg>
+
+          <text x="0" y="24"
+                text-anchor="middle"
+                font-size="13"
+                font-weight="800"
+                font-family="Microsoft JhengHei, PingFang TC, sans-serif"
+                fill="#302c21">
+            ${escapeText(shortName)}
+          </text>
+
+        </g>
+      `;
+
+    }
+
+  } else {
+
+    svg += `
+      <circle cx="200" cy="200" r="170"
+              fill="#e5deca"/>
+
+      <text x="200" y="103"
+            font-size="16"
+            font-weight="700"
+            text-anchor="middle"
+            fill="#697268">
+        尚無餐點
+      </text>
+    `;
+
+  }
+
+  /* 轉盤外圈裝飾 */
+
+  for (let i = 0; i < 32; i++) {
+
+    const p = polar(179, i * 360 / 32 - 90);
+
+    svg += `
+      <circle
+        cx="${p[0].toFixed(2)}"
+        cy="${p[1].toFixed(2)}"
+        r="1.9"
+        fill="#684c2c"/>
+    `;
+
+  }
+
+  /* 中央餐具圖案 */
+
+  svg += `
+      <circle cx="200" cy="200" r="40"
+              fill="#e0b266"
+              stroke="#473e31"
+              stroke-width="3"/>
+
+      <circle cx="200" cy="200" r="33"
+              fill="#fff3d3"
+              stroke="#473e31"
+              stroke-width="2"/>
+
+      <g stroke="#48664d"
+         stroke-width="3.7"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         fill="none">
+
+        <path d="M186 183v9c0 4 8 4 8 0v-9
+                 m-4 0v33"/>
+
+        <ellipse cx="208" cy="189"
+                 rx="4.7" ry="7"/>
+
+        <path d="M208 196v20"/>
+
+      </g>
+
+    </svg>
+  `;
+
+  rotor.innerHTML = svg;
+
+  rotor.setAttribute(
+    "aria-label",
+    "餐點轉盤，" + n + " 道候選餐點"
+  );
+
+}
+
+/* 清單餐點圖案 */
+
+function tileFor(meal) {
+
+  const tile = document.createElement("span");
+
+  tile.className = "food-tile";
+  tile.style.background = colors[meal.category][1];
+  tile.innerHTML = foodSvg(findArt(meal.name));
+
+  return tile;
+
+}
+
+function infoFor(meal) {
+
+  const info = document.createElement("span");
+  info.className = "meal-info";
+
+  const name = document.createElement("span");
+  name.className = "meal-name";
+  name.textContent = meal.name;
+
+  const category = document.createElement("span");
+  category.className = "meal-category";
+
+  const dot = document.createElement("span");
+  dot.className = "category-dot";
+  dot.style.background = colors[meal.category][0];
+
+  category.append(
+    dot,
+    document.createTextNode(meal.category)
+  );
+
+  info.append(name, category);
+
+  return info;
+
+}
+
+/* 更新餐點清單 */
+
+function renderList() {
+
+  $("meal-count").textContent =
+    data.meals.length + " 道";
+
+  $("add-meal").disabled = spinning;
+
+  const list = $("meal-list");
+
+  list.replaceChildren();
+
+  if (!data.meals.length) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "empty-state";
+
+    empty.innerHTML = `
+      ${svgIcon("bowl")}
+      <strong>清單還沒有餐點</strong>
+      <span>按「新增」加入你想吃的餐點。</span>
+    `;
+
+    list.append(empty);
+
+  }
+
+  data.meals.forEach(function (meal) {
+
+    const row = document.createElement("button");
+
+    row.className = "meal-row";
+    row.disabled = spinning;
+
+    row.setAttribute(
+      "aria-label",
+      "編輯 " + meal.name
+    );
+
+    row.append(
+      tileFor(meal),
+      infoFor(meal)
+    );
+
+    const edit = document.createElement("span");
+
+    edit.innerHTML = svgIcon("edit", "edit-icon");
+
+    row.append(edit);
+
+    row.addEventListener("click", function () {
+      openMeal(meal.id);
+    });
+
+    list.append(row);
+
+  });
+
+}
+
+/* 抽選狀態 */
+
+function renderStatus() {
+
+  const n = candidates().length;
+
+  $("spin").disabled = spinning || !n;
+
+  $("spin-label").textContent = spinning
+    ? "抽選中…"
+    : result
+      ? "再抽一次"
+      : "開始抽選";
+
+  const status = $("result-status");
+
+  status.replaceChildren();
+
+  if (spinning) {
+
+    status.textContent = "轉盤轉動中，請稍候。";
+
+  } else if (result) {
+
+    status.append(
+      document.createTextNode("這次抽到　")
+    );
+
+    const strong = document.createElement("strong");
+
+    strong.textContent = result.name;
+
+    status.append(strong);
+
+  } else {
+
+    status.textContent = n
+      ? "從目前的 " + n + " 道餐點中抽選"
+      : "這個範圍沒有餐點，請新增或切換分類。";
+
+  }
+
+}
+
+/* 旋轉抽選 */
+
+function spin() {
+
+  const options = candidates();
+
+  if (spinning || !options.length) {
+    return;
+  }
+
+  const index = Math.floor(
+    Math.random() * options.length
+  );
+
+  const chosen = options[index];
+
+  const step = 360 / options.length;
+
+  const desired =
+    (360 - ((index + .5) * step) % 360) % 360;
+
+  const current =
+    ((rotation % 360) + 360) % 360;
+
+  const delta =
+    (desired - current + 360) % 360;
+
+  rotation += 360 * 5 + delta;
+
+  spinning = true;
+  result = null;
+
+  renderFilters();
+  renderList();
+  renderStatus();
+
+  const rotor = $("wheel-rotor");
+
+  rotor.classList.add("spinning");
+
+  rotor.style.transform =
+    "rotate(" + rotation + "deg)";
+
+  const reduced = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  setTimeout(function () {
+
+    spinning = false;
+    result = chosen;
+
+    data.history.unshift({
+
+      name: chosen.name,
+
+      category: chosen.category,
+
+      time: Date.now()
+
+    });
+
+    saveData();
+
+    renderFilters();
+    renderList();
+    renderStatus();
+    renderHistory();
+
+  }, reduced ? 150 : 4200);
+
+}
+
+/* 新增與編輯餐點 */
+
+function openMeal(id) {
+
+  if (spinning) {
+    return;
+  }
+
+  editingId = id || null;
+
+  const meal = data.meals.find(function (m) {
+    return m.id === id;
+  });
+
+  $("dialog-title").textContent =
+    meal ? "編輯餐點" : "新增餐點";
+
+  $("meal-name").value =
+    meal ? meal.name : "";
+
+  $("meal-category").value = meal
+    ? meal.category
+    : categories.includes(filter)
+      ? filter
+      : "中式";
+
+  $("delete-meal").hidden = !meal;
+
+  $("meal-dialog").showModal();
+
+  $("meal-name").focus();
+
+}
+
+function refreshPicker() {
+
+  if (
+    filter === "其他" &&
+    !data.meals.some(function (m) {
+      return m.category === "其他";
+    })
+  ) {
+    filter = "全部";
+  }
+
+  result = null;
+
+  renderFilters();
+  renderWheel();
+  renderList();
+  renderStatus();
+
+}
+
+$("meal-form").addEventListener(
+  "submit",
+  function (event) {
+
+    event.preventDefault();
+
+    const name = $("meal-name").value.trim();
+    const category = $("meal-category").value;
+
+    if (!name) {
+
+      $("meal-name").focus();
+
+      return;
+
+    }
+
+    const meal = data.meals.find(function (m) {
+      return m.id === editingId;
+    });
+
+    if (meal) {
+
+      meal.name = name;
+      meal.category = category;
+
+    } else {
+
+      data.meals.push({
+
+        id: uid(),
+
+        name: name,
+
+        category: category
+
+      });
+
+    }
+
+    $("meal-dialog").close();
+
+    saveData();
+    refreshPicker();
+
+    toast(
+      meal ? "餐點已更新" : "已新增餐點"
+    );
+
+  }
+);
+
+/* 確認視窗 */
+
+function confirmAction(title, copy, action, onCancel) {
+
+  $("confirm-title").textContent = title;
+
+  $("confirm-copy").textContent = copy;
+
+  pendingAction = action;
+  pendingCancel = onCancel || null;
+
+  $("confirm-dialog").showModal();
+
+}
+
+$("confirm-accept").addEventListener(
+  "click",
+  function () {
+
+    const action = pendingAction;
+
+    pendingAction = null;
+    pendingCancel = null;
+
+    $("confirm-dialog").close();
+
+    if (action) {
+      action();
+    }
+
+  }
+);
+
+$("confirm-cancel").addEventListener(
+  "click",
+  function () {
+    $("confirm-dialog").close();
+  }
+);
+
+$("confirm-dialog").addEventListener(
+  "close",
+  function () {
+
+    const cancel = pendingCancel;
+
+    pendingAction = null;
+    pendingCancel = null;
+
+    if (cancel) {
+      cancel();
+    }
+
+  }
+);
+
+/* 刪除餐點 */
+
+$("delete-meal").addEventListener(
+  "click",
+  function () {
+
+    const id = editingId;
+
+    const meal = data.meals.find(function (m) {
+      return m.id === id;
+    });
+
+    if (!meal) {
+      return;
+    }
+
+    $("meal-dialog").close();
+
+    confirmAction(
+
+      "刪除餐點",
+
+      "確定要從清單刪除「" + meal.name + "」嗎？",
+
+      function () {
+
+        data.meals = data.meals.filter(function (m) {
+          return m.id !== id;
+        });
+
+        saveData();
+
+        refreshPicker();
+
+        toast("餐點已刪除");
+
+      },
+
+      function () {
+
+        openMeal(id);
+
+      }
+
+    );
+
+  }
+);
+
+/* 抽選歷史紀錄 */
+
+function renderHistory() {
+
+  const list = $("history-list");
+
+  list.replaceChildren();
+
+  $("clear-history").disabled =
+    !data.history.length;
+
+  if (!data.history.length) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "empty-state";
+
+    empty.innerHTML = `
+      ${svgIcon("clock")}
+      <strong>還沒有抽選紀錄</strong>
+      <span>到抽選轉盤選一道餐點吧。</span>
+    `;
+
+    const go = document.createElement("button");
+
+    go.className = "add-button";
+
+    go.textContent = "前往抽選轉盤";
+
+    go.addEventListener("click", function () {
+      setView("picker");
+    });
+
+    empty.append(go);
+
+    list.append(empty);
+
+    return;
+
+  }
+
+  data.history.forEach(function (entry) {
+
+    const row = document.createElement("div");
+
+    row.className = "history-row";
+
+    const time = document.createElement("time");
+
+    time.className = "history-time";
+
+    const d = new Date(entry.time);
+
+    time.dateTime = d.toISOString();
+
+    time.textContent = new Intl.DateTimeFormat(
+      "zh-TW",
+      {
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      }
+    ).format(d);
+
+    row.append(
+
+      tileFor(entry),
+
+      infoFor(entry),
+
+      time
+
+    );
+
+    list.append(row);
+
+  });
+
+}
+
+/* 清除抽選紀錄 */
+
+$("clear-history").addEventListener(
+  "click",
+  function () {
+
+    if (!data.history.length) {
+      return;
+    }
+
+    confirmAction(
+
+      "清除抽選紀錄",
+
+      "確定要清除所有抽選紀錄嗎？",
+
+      function () {
+
+        data.history = [];
+
+        saveData();
+
+        renderHistory();
+
+        toast("紀錄已清除");
+
+      }
+
+    );
+
+  }
+);
+
+/* 頁面切換 */
+
+function setView(view) {
+
+  const history = view === "history";
+
+  $("picker-view").hidden = history;
+
+  $("history-view").hidden = !history;
+
+  $("page-title").innerHTML = history
+
+    ? '抽選<span class="title-accent">紀錄</span>'
+
+    : '今天<span class="title-accent">吃什麼</span>？';
+
+  $("intro-copy").textContent = history
+
+    ? "回顧之前抽到的餐點。"
+
+    : "選不出下一餐？轉一下，今天就吃它。";
+
+  document.querySelectorAll(
+    "[data-view]"
+  ).forEach(function (button) {
+
+    if (button.dataset.view === view) {
+
+      button.setAttribute(
+        "aria-current",
+        "page"
+      );
+
+    } else {
+
+      button.removeAttribute(
+        "aria-current"
+      );
+
+    }
+
+  });
+
+  if (history) {
+
+    renderHistory();
+
+  }
+
+}
+
+/* 按鈕事件 */
+
+document.querySelectorAll(
+  "[data-view]"
+).forEach(function (button) {
+
+  button.addEventListener(
+    "click",
+    function () {
+
+      setView(
+        button.dataset.view
+      );
+
+    }
+  );
+
+});
+
+$("home-brand").addEventListener(
+  "click",
+  function () {
+    setView("picker");
+  }
+);
+
+$("add-meal").addEventListener(
+  "click",
+  function () {
+    openMeal(null);
+  }
+);
+
+$("close-meal").addEventListener(
+  "click",
+  function () {
+    $("meal-dialog").close();
+  }
+);
+
+$("cancel-meal").addEventListener(
+  "click",
+  function () {
+    $("meal-dialog").close();
+  }
+);
+
+$("spin").addEventListener(
+  "click",
+  spin
+);
+
+/* 顯示今天日期 */
+
+$("today").textContent = new Intl.DateTimeFormat(
+  "zh-TW",
+  {
+    month: "long",
+    day: "numeric",
+    weekday: "long"
+  }
+).format(new Date());
+
+/* 初始化 */
+
+saveData();
+
+refreshPicker();
+
+renderHistory();
+
+})();
+</script>
+
+</body>
+</html>
