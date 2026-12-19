@@ -1,1 +1,1658 @@
-hi
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>食刻選 4.0</title>
+
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+
+:root{
+  --bg:#f7f2e7;
+  --card:#fffdf7;
+  --ink:#29372d;
+  --muted:#626d62;
+  --line:#ddd5c4;
+  --accent:#b94832;
+  --soft:#e5eddf
+}
+
+html[data-dark="true"]{
+  --bg:#1c2420;
+  --card:#28312b;
+  --ink:#f4eddf;
+  --muted:#bcc5b9;
+  --line:#465449;
+  --accent:#e67b61;
+  --soft:#34483a
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:system-ui,"Microsoft JhengHei",sans-serif;
+  line-height:1.6
+}
+
+header{
+  background:var(--card);
+  border-bottom:1px solid var(--line)
+}
+
+header,main{
+  padding:16px max(18px,calc((100vw - 1000px)/2))
+}
+
+main{
+  padding-top:24px;
+  padding-bottom:50px
+}
+
+.brand{
+  font-size:25px;
+  font-weight:900;
+  color:var(--accent)
+}
+
+nav,.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin-top:10px
+}
+
+button,input,select{
+  font:inherit;
+  color:inherit
+}
+
+button{
+  cursor:pointer;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:8px 14px;
+  font-weight:700
+}
+
+button.active,button.primary{
+  background:var(--accent);
+  color:white;
+  border-color:var(--accent)
+}
+
+button:disabled{
+  opacity:.55;
+  cursor:wait
+}
+
+input,select{
+  width:100%;
+  min-width:0;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:9px
+}
+
+label{
+  display:block;
+  font-weight:700;
+  margin:10px 0 4px
+}
+
+h1,h2,h3,p{margin:0}
+
+h1{
+  font-size:clamp(35px,6vw,62px);
+  line-height:1.25
+}
+
+h1 span{color:var(--accent)}
+.muted,small{color:var(--muted)}
+a{color:var(--accent)}
+
+.box{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:20px;
+  margin-top:16px;
+  min-width:0
+}
+
+.layout{
+  display:grid;
+  grid-template-columns:1.35fr 1fr;
+  gap:16px;
+  align-items:start
+}
+
+.grid,.cards{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px
+}
+
+.cards{margin-top:12px}
+
+.item{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  overflow-wrap:anywhere
+}
+
+.note{
+  background:var(--soft);
+  padding:10px 12px;
+  border-radius:10px;
+  margin:10px 0
+}
+
+.wheel{
+  position:relative;
+  width:min(100%,390px);
+  margin:20px auto 12px;
+  aspect-ratio:1
+}
+
+canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  transition:transform 4s cubic-bezier(.12,.67,.12,1)
+}
+
+.pointer{
+  position:absolute;
+  left:50%;
+  top:-8px;
+  transform:translateX(-50%);
+  width:0;
+  height:0;
+  border-left:15px solid transparent;
+  border-right:15px solid transparent;
+  border-top:30px solid var(--accent);
+  filter:drop-shadow(0 2px 2px #0004)
+}
+
+.center{text-align:center}
+
+.result{
+  font-size:21px;
+  font-weight:800;
+  color:var(--accent);
+  margin-top:12px
+}
+
+@media(max-width:700px){
+  .layout,.grid,.cards{
+    grid-template-columns:1fr
+  }
+
+  .box{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">🍜 食刻選 4.0</div>
+
+  <nav>
+    <button data-page="wheel" class="active">
+      🎡 選餐轉盤
+    </button>
+
+    <button data-page="helper">
+      🍽️ 美食助手
+    </button>
+
+    <button data-page="places">
+      📍 高 CP 餐廳
+    </button>
+
+    <button data-page="list">
+      📝 餐點清單
+    </button>
+
+    <button data-page="history">
+      📅 用餐紀錄
+    </button>
+
+    <button id="theme">
+      🌙 深色模式
+    </button>
+  </nav>
+</header>
+
+<main>
+
+<!-- 選餐轉盤 -->
+<section id="wheel" class="page">
+
+  <h1>今天<span>吃什麼</span>？</h1>
+
+  <p class="muted">
+    設定預算，讓轉盤幫你決定下一餐。
+  </p>
+
+  <div class="layout">
+
+    <div class="box center">
+      <h2>餐點轉盤</h2>
+
+      <div class="wheel">
+        <canvas id="canvas" width="400" height="400"></canvas>
+        <div class="pointer"></div>
+      </div>
+
+      <button class="primary" id="spin">
+        開始轉盤
+      </button>
+
+      <p id="picked" class="result" aria-live="polite"></p>
+
+      <div class="actions" style="justify-content:center">
+        <button id="confirmPick" disabled>
+          就吃這個
+        </button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>選餐條件</h2>
+
+      <label for="budget">每人預算 NT$</label>
+      <input id="budget" type="number" min="1" value="300">
+
+      <label for="category">餐點類別</label>
+
+      <select id="category">
+        <option value="">全部</option>
+        <option>飯食</option>
+        <option>麵食</option>
+        <option>小吃</option>
+        <option>其他</option>
+      </select>
+
+      <label>
+        <input
+          id="favorites"
+          type="checkbox"
+          style="width:auto"
+        >
+        只選最愛
+      </label>
+
+      <p id="count" class="muted"></p>
+
+      <p class="note">
+        轉盤最多顯示 16 道符合條件的餐點。
+      </p>
+
+      <small>
+        預設餐點價格與評分為示例，可在餐點清單修改。
+      </small>
+    </div>
+
+  </div>
+</section>
+
+<!-- 美食助手 -->
+<section id="helper" class="page" hidden>
+
+  <h1>美食<span>助手</span></h1>
+
+  <div class="box">
+    <p class="muted">
+      依清單中的餐點、預算和自填評分推薦。
+    </p>
+
+    <label for="wish">想吃什麼</label>
+
+    <input
+      id="wish"
+      placeholder="例如 湯麵、便當、小吃"
+    >
+
+    <div class="actions">
+      <button id="recommend" class="primary">
+        推薦餐點
+      </button>
+    </div>
+
+    <div id="suggestions" class="cards"></div>
+  </div>
+
+</section>
+
+<!-- 高 CP 餐廳 -->
+<section id="places" class="page" hidden>
+
+  <h1>高 CP <span>餐廳</span></h1>
+
+  <div class="box">
+    <h2>搜尋測試</h2>
+
+    <p class="note">
+      Google Maps Demo Key 僅供測試。
+      正式公開的自動搜尋需依 Google 規定與計費方式辦理。
+    </p>
+
+    <form id="searchForm">
+
+      <label for="key">Maps Demo Key</label>
+
+      <input
+        id="key"
+        type="password"
+        autocomplete="off"
+        required
+      >
+
+      <small>
+        <a
+          href="https://developers.google.com/maps/demo-key"
+          target="_blank"
+          rel="noopener"
+        >
+          取得測試金鑰說明
+        </a>
+      </small>
+
+      <div class="grid">
+
+        <div>
+          <label for="area">地區或地標</label>
+          <input
+            id="area"
+            required
+            placeholder="台北車站"
+          >
+        </div>
+
+        <div>
+          <label for="food">想吃的料理</label>
+          <input
+            id="food"
+            placeholder="牛肉麵"
+          >
+        </div>
+
+      </div>
+
+      <label for="tier">最高價格等級</label>
+
+      <select id="tier">
+        <option value="1">平價</option>
+        <option value="2" selected>中等</option>
+        <option value="3">較高</option>
+        <option value="4">不限</option>
+      </select>
+
+      <div class="actions">
+        <button class="primary" id="searchBtn">
+          搜尋並排序
+        </button>
+      </div>
+
+    </form>
+
+    <p
+      id="searchStatus"
+      class="muted"
+      role="status"
+    ></p>
+
+    <div id="placesResults" class="cards"></div>
+
+    <p class="muted">
+      <small>
+        搜尋內容會送至 Google。
+
+        <a
+          href="https://maps.google.com/help/terms_maps/"
+          target="_blank"
+          rel="noopener"
+        >
+          使用條款
+        </a>
+
+        ·
+
+        <a
+          href="https://policies.google.com/privacy"
+          target="_blank"
+          rel="noopener"
+        >
+          隱私權政策
+        </a>
+      </small>
+    </p>
+
+  </div>
+
+</section>
+
+<!-- 餐點清單 -->
+<section id="list" class="page" hidden>
+
+  <h1>餐點<span>清單</span></h1>
+
+  <div class="box">
+
+    <h2 id="editTitle">新增餐點</h2>
+
+    <form id="mealForm">
+
+      <label for="mealName">名稱</label>
+
+      <input
+        id="mealName"
+        maxlength="30"
+        required
+      >
+
+      <div class="grid">
+
+        <div>
+          <label for="mealPrice">約花費 NT$</label>
+
+          <input
+            id="mealPrice"
+            type="number"
+            min="0"
+            required
+          >
+        </div>
+
+        <div>
+          <label for="mealRating">
+            自填評分 0–5
+          </label>
+
+          <input
+            id="mealRating"
+            type="number"
+            min="0"
+            max="5"
+            step="0.1"
+            value="4"
+            required
+          >
+        </div>
+
+      </div>
+
+      <label for="mealCategory">類別</label>
+
+      <select id="mealCategory">
+        <option>飯食</option>
+        <option>麵食</option>
+        <option>小吃</option>
+        <option>其他</option>
+      </select>
+
+      <div class="actions">
+
+        <button class="primary" id="saveMeal">
+          儲存餐點
+        </button>
+
+        <button
+          type="button"
+          id="cancelEdit"
+          hidden
+        >
+          取消編輯
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <div id="mealList" class="cards"></div>
+
+</section>
+
+<!-- 用餐紀錄 -->
+<section id="history" class="page" hidden>
+
+  <h1>用餐<span>紀錄</span></h1>
+
+  <div class="box">
+
+    <div class="actions">
+      <button id="clearHistory">
+        清除紀錄
+      </button>
+    </div>
+
+    <div id="historyList" class="cards"></div>
+
+  </div>
+
+</section>
+
+</main>
+
+<script>
+
+// ========================
+// 基本資料
+// ========================
+
+const $ = id => document.getElementById(id);
+
+const seed = [
+  ["滷肉飯",55,"飯食"],
+  ["雞腿便當",100,"飯食"],
+  ["牛肉麵",160,"麵食"],
+  ["水餃",85,"小吃"],
+  ["咖哩飯",130,"飯食"],
+  ["乾麵",65,"麵食"],
+  ["鹽酥雞",120,"小吃"],
+  ["鍋燒麵",100,"麵食"]
+];
+
+let data = {
+  meals: seed.map((m,i) => ({
+    id:i+1,
+    name:m[0],
+    price:m[1],
+    category:m[2],
+    rating:4,
+    fav:false
+  })),
+  history:[],
+  dark:false
+};
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem("shike-wheel-v4") || "null"
+  );
+
+  if (
+    saved &&
+    Array.isArray(saved.meals) &&
+    Array.isArray(saved.history)
+  ) {
+    data = saved;
+  }
+} catch(e) {}
+
+function save(){
+  try {
+    localStorage.setItem(
+      "shike-wheel-v4",
+      JSON.stringify(data)
+    );
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+function el(tag,text,cls){
+  const n = document.createElement(tag);
+
+  if(text !== undefined){
+    n.textContent = text;
+  }
+
+  if(cls){
+    n.className = cls;
+  }
+
+  return n;
+}
+
+function button(text,fn){
+  const b = el("button",text);
+  b.type = "button";
+  b.onclick = fn;
+  return b;
+}
+
+// ========================
+// 頁面切換
+// ========================
+
+let busy = false;
+let rotation = 0;
+let pool = [];
+let picked = null;
+let editing = null;
+
+function show(page){
+
+  if(busy) return;
+
+  document.querySelectorAll(".page")
+    .forEach(p => {
+      p.hidden = p.id !== page;
+    });
+
+  document.querySelectorAll("[data-page]")
+    .forEach(b => {
+      b.classList.toggle(
+        "active",
+        b.dataset.page === page
+      );
+    });
+
+  if(page === "list") renderList();
+  if(page === "history") renderHistory();
+  if(page === "wheel") refresh();
+}
+
+document.querySelectorAll("[data-page]")
+  .forEach(b => {
+    b.onclick = () => show(b.dataset.page);
+  });
+
+// ========================
+// 深色模式
+// ========================
+
+function theme(){
+
+  document.documentElement.dataset.dark =
+    String(!!data.dark);
+
+  $("theme").textContent = data.dark
+    ? "☀️ 淺色模式"
+    : "🌙 深色模式";
+}
+
+$("theme").onclick = () => {
+  data.dark = !data.dark;
+  theme();
+  save();
+};
+
+// ========================
+// 轉盤餐點篩選
+// ========================
+
+function candidates(){
+
+  const budget = Number($("budget").value);
+  const cat = $("category").value;
+
+  return data.meals.filter(m =>
+    m.price <= budget &&
+    (!cat || m.category === cat) &&
+    (!$("favorites").checked || m.fav)
+  ).slice(0,16);
+}
+
+// ========================
+// 繪製轉盤
+// ========================
+
+function paint(){
+
+  const canvas = $("canvas");
+  const ctx = canvas.getContext("2d");
+  const n = pool.length;
+
+  ctx.clearRect(0,0,400,400);
+
+  const colors = [
+    "#f0ad74",
+    "#a8c7a0",
+    "#e9cd80",
+    "#df9583",
+    "#9dc6c8",
+    "#c6afdb"
+  ];
+
+  if(!n){
+
+    ctx.beginPath();
+
+    ctx.arc(
+      200,200,190,
+      0,Math.PI*2
+    );
+
+    ctx.fillStyle = "#a5a99e";
+    ctx.fill();
+
+    return;
+  }
+
+  const step = Math.PI*2/n;
+
+  for(let i=0;i<n;i++){
+
+    const a = -Math.PI/2+i*step;
+
+    ctx.beginPath();
+    ctx.moveTo(200,200);
+
+    ctx.arc(
+      200,200,190,
+      a,a+step
+    );
+
+    ctx.closePath();
+
+    ctx.fillStyle = colors[i%colors.length];
+    ctx.fill();
+
+    ctx.strokeStyle = "#fff8";
+    ctx.stroke();
+
+    ctx.save();
+
+    ctx.translate(200,200);
+
+    const mid = a+step/2;
+
+    ctx.rotate(mid);
+
+    ctx.fillStyle = "#28352b";
+
+    ctx.font =
+      "bold " +
+      (n>10 ? 14 : 18) +
+      "px system-ui";
+
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+
+    let label = pool[i].name;
+
+    if(label.length>7){
+      label = label.slice(0,7)+"…";
+    }
+
+    if(Math.cos(mid)<0){
+
+      ctx.translate(125,0);
+      ctx.rotate(Math.PI);
+
+      ctx.fillText(
+        label,0,0,115
+      );
+
+    } else {
+
+      ctx.fillText(
+        label,125,0,115
+      );
+
+    }
+
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+
+  ctx.arc(
+    200,200,15,
+    0,Math.PI*2
+  );
+
+  ctx.fillStyle = "#fff8e9";
+  ctx.fill();
+}
+
+// ========================
+// 更新轉盤
+// ========================
+
+function refresh(){
+
+  if(busy) return;
+
+  pool = candidates();
+  rotation = 0;
+
+  $("canvas").style.transition = "none";
+  $("canvas").style.transform = "rotate(0deg)";
+
+  paint();
+
+  $("count").textContent =
+    "目前 "+pool.length+" 道可抽選";
+
+  $("spin").disabled = !pool.length;
+
+  picked = null;
+
+  $("picked").textContent = "";
+  $("confirmPick").disabled = true;
+}
+
+["budget","category","favorites"]
+  .forEach(id => {
+    $(id).oninput = refresh;
+  });
+
+// ========================
+// 旋轉動畫
+// ========================
+
+$("spin").onclick = () => {
+
+  if(busy || !pool.length) return;
+
+  busy = true;
+
+  $("spin").disabled = true;
+  $("confirmPick").disabled = true;
+
+  $("picked").textContent = "轉盤轉動中…";
+
+  ["budget","category","favorites"]
+    .forEach(id => {
+      $(id).disabled = true;
+    });
+
+  void $("canvas").offsetWidth;
+
+  const i = Math.floor(
+    Math.random()*pool.length
+  );
+
+  const step = 360/pool.length;
+
+  const target =
+    (360-(i+.5)*step)%360;
+
+  rotation +=
+    1800 +
+    ((target-rotation%360+360)%360);
+
+  $("canvas").style.transition =
+    "transform 4s cubic-bezier(.12,.67,.12,1)";
+
+  $("canvas").style.transform =
+    "rotate("+rotation+"deg)";
+
+  const winner = pool[i];
+
+  setTimeout(() => {
+
+    busy = false;
+    picked = winner;
+
+    $("picked").textContent =
+      "🎉 "+winner.name+
+      " · NT$ "+winner.price;
+
+    $("spin").disabled = false;
+    $("confirmPick").disabled = false;
+
+    ["budget","category","favorites"]
+      .forEach(id => {
+        $(id).disabled = false;
+      });
+
+  },4100);
+};
+
+// ========================
+// 確認用餐
+// ========================
+
+$("confirmPick").onclick = () => {
+
+  if(!picked || busy) return;
+
+  data.history.unshift({
+    name:picked.name,
+    price:picked.price,
+    time:new Date().toISOString()
+  });
+
+  save();
+
+  $("confirmPick").disabled = true;
+
+  $("picked").textContent += "　已記錄";
+};
+
+// ========================
+// 新增與編輯餐點
+// ========================
+
+function resetEdit(){
+
+  editing = null;
+
+  $("mealForm").reset();
+
+  $("editTitle").textContent = "新增餐點";
+
+  $("cancelEdit").hidden = true;
+}
+
+$("cancelEdit").onclick = resetEdit;
+
+$("mealForm").onsubmit = e => {
+
+  e.preventDefault();
+
+  if(busy) return;
+
+  const name = $("mealName").value.trim();
+
+  if(!name) return;
+
+  const old = data.meals.find(
+    m => m.id === editing
+  );
+
+  const m = {
+
+    id:old
+      ? old.id
+      : Date.now()+Math.random(),
+
+    name,
+
+    price:Number(
+      $("mealPrice").value
+    ),
+
+    rating:Number(
+      $("mealRating").value
+    ),
+
+    category:$("mealCategory").value,
+
+    fav:old ? old.fav : false
+
+  };
+
+  if(old){
+    Object.assign(old,m);
+  } else {
+    data.meals.push(m);
+  }
+
+  save();
+
+  resetEdit();
+  renderList();
+};
+
+// ========================
+// 顯示餐點清單
+// ========================
+
+function renderList(){
+
+  const box = $("mealList");
+
+  box.replaceChildren();
+
+  for(const m of data.meals){
+
+    const card = el(
+      "article",
+      undefined,
+      "item"
+    );
+
+    card.append(
+
+      el("h3",m.name),
+
+      el(
+        "p",
+        m.category+
+        " · NT$ "+m.price+
+        " · "+m.rating+" / 5"
+      )
+
+    );
+
+    const actions = el(
+      "div",
+      undefined,
+      "actions"
+    );
+
+    actions.append(
+
+      button(
+        m.fav ? "★ 最愛" : "☆ 最愛",
+        () => {
+          m.fav = !m.fav;
+          save();
+          renderList();
+        }
+      ),
+
+      button("編輯",() => {
+
+        editing = m.id;
+
+        $("mealName").value = m.name;
+        $("mealPrice").value = m.price;
+        $("mealRating").value = m.rating;
+        $("mealCategory").value = m.category;
+
+        $("editTitle").textContent = "編輯餐點";
+
+        $("cancelEdit").hidden = false;
+
+        $("mealName").focus();
+
+      }),
+
+      button("刪除",() => {
+
+        if(!confirm("確定刪除這道餐點？")){
+          return;
+        }
+
+        data.meals = data.meals.filter(
+          x => x.id !== m.id
+        );
+
+        if(editing === m.id){
+          resetEdit();
+        }
+
+        save();
+        renderList();
+
+      })
+
+    );
+
+    card.append(actions);
+    box.append(card);
+  }
+}
+
+// ========================
+// 用餐紀錄
+// ========================
+
+function renderHistory(){
+
+  const box = $("historyList");
+
+  box.replaceChildren();
+
+  if(!data.history.length){
+
+    box.append(
+      el(
+        "p",
+        "還沒有用餐紀錄。",
+        "muted"
+      )
+    );
+  }
+
+  for(const h of data.history){
+
+    const c = el(
+      "article",
+      undefined,
+      "item"
+    );
+
+    c.append(
+
+      el("h3",h.name),
+
+      el("p","NT$ "+h.price),
+
+      el(
+        "small",
+        new Date(h.time).toLocaleString("zh-TW")
+      )
+
+    );
+
+    box.append(c);
+  }
+}
+
+$("clearHistory").onclick = () => {
+
+  if(confirm("確定清除所有用餐紀錄？")){
+
+    data.history = [];
+
+    save();
+    renderHistory();
+  }
+};
+
+// ========================
+// 美食助手
+// ========================
+
+$("recommend").onclick = () => {
+
+  const wish = $("wish").value.trim();
+
+  const budget =
+    Number($("budget").value) || 300;
+
+  const words = wish
+    .split(/[\s，,、]+/)
+    .filter(Boolean);
+
+  const aliases = [
+
+    ["湯麵","牛肉麵","鍋燒麵"],
+
+    ["便當","飯食","雞腿便當","滷肉飯"],
+
+    ["小吃","水餃","鹽酥雞"],
+
+    ["麵","麵食","乾麵","牛肉麵","鍋燒麵"]
+
+  ];
+
+  const ranked = data.meals
+
+    .filter(
+      m => m.price <= budget
+    )
+
+    .map(m => {
+
+      const text = m.name+m.category;
+
+      let match = words.filter(
+        w => text.includes(w)
+      ).length;
+
+      for(const group of aliases){
+
+        if(
+
+          words.some(
+            w => group.includes(w)
+          ) &&
+
+          group.some(
+            w => text.includes(w)
+          )
+
+        ){
+          match++;
+        }
+      }
+
+      return {
+
+        m,
+
+        score:
+          match*10+
+          m.rating-
+          m.price/budget
+
+      };
+
+    })
+
+    .sort(
+      (a,b) => b.score-a.score
+    );
+
+  const box = $("suggestions");
+
+  box.replaceChildren();
+
+  if(!ranked.length){
+
+    box.append(
+      el("p","沒有符合預算的餐點。")
+    );
+
+    return;
+  }
+
+  for(const {m} of ranked.slice(0,5)){
+
+    const c = el(
+      "article",
+      undefined,
+      "item"
+    );
+
+    c.append(
+
+      el("h3",m.name),
+
+      el(
+        "p",
+        "NT$ "+m.price+
+        " · 自填評分 "+m.rating
+      )
+
+    );
+
+    box.append(c);
+  }
+};
+
+// ========================
+// Google 地點搜尋
+// ========================
+
+let library = null;
+let loadedKey = "";
+
+function loadPlaces(key){
+
+  if(library){
+
+    if(key !== loadedKey){
+
+      throw Error(
+        "更換金鑰請重新整理頁面。"
+      );
+    }
+
+    return Promise.resolve(library);
+  }
+
+  if(loadedKey){
+
+    throw Error(
+      "請重新整理頁面後再試。"
+    );
+  }
+
+  loadedKey = key;
+
+  return new Promise((resolve,reject) => {
+
+    const s = document.createElement("script");
+
+    let finished = false;
+
+    const finish = (err,lib) => {
+
+      if(finished) return;
+
+      finished = true;
+
+      clearTimeout(timer);
+
+      if(err){
+
+        reject(err);
+
+      } else {
+
+        library = lib;
+        resolve(lib);
+
+      }
+    };
+
+    const timer = setTimeout(
+
+      () => finish(
+        Error("載入逾時，請重新整理。")
+      ),
+
+      20000
+
+    );
+
+    window.mapsReady = async () => {
+
+      try {
+
+        finish(
+          null,
+          await google.maps.importLibrary("places")
+        );
+
+      } catch(e) {
+
+        finish(
+          Error("無法載入地點搜尋。")
+        );
+
+      }
+
+    };
+
+    window.gm_authFailure = () => {
+
+      finish(
+        Error("金鑰無法使用，請重新整理後再試。")
+      );
+
+    };
+
+    s.onerror = () => {
+
+      finish(
+        Error("地圖載入失敗，請檢查網路。")
+      );
+
+    };
+
+    s.src =
+
+      "https://maps.googleapis.com/maps/api/js?key=" +
+
+      encodeURIComponent(key) +
+
+      "&loading=async&callback=mapsReady&v=weekly";
+
+    document.head.append(s);
+
+  });
+
+}
+
+// ========================
+// 價格等級
+// ========================
+
+const tiers = {
+
+  FREE:0,
+
+  INEXPENSIVE:1,
+
+  MODERATE:2,
+
+  EXPENSIVE:3,
+
+  VERY_EXPENSIVE:4
+
+};
+
+const tierNames = [
+  "免費",
+  "平價",
+  "中等",
+  "較高",
+  "很高"
+];
+
+// ========================
+// 搜尋與推薦排序
+// ========================
+
+$("searchForm").onsubmit = async e => {
+
+  e.preventDefault();
+
+  const key = $("key").value.trim();
+  const area = $("area").value.trim();
+  const food = $("food").value.trim();
+
+  const max = Number(
+    $("tier").value
+  );
+
+  if(!key || !area) return;
+
+  $("searchBtn").disabled = true;
+
+  $("searchStatus").textContent = "搜尋中…";
+
+  $("placesResults").replaceChildren();
+
+  try {
+
+    const {Place} =
+      await loadPlaces(key);
+
+    const {places} =
+      await Place.searchByText({
+
+        textQuery:
+          area+" "+(food || "餐廳"),
+
+        fields:[
+          "displayName",
+          "formattedAddress",
+          "rating",
+          "userRatingCount",
+          "priceLevel",
+          "googleMapsURI",
+          "businessStatus",
+          "attributions"
+        ],
+
+        language:"zh-TW",
+
+        maxResultCount:20
+
+      });
+
+    const rows = places
+
+      .filter(p =>
+
+        p.businessStatus !== "CLOSED_PERMANENTLY" &&
+
+        p.businessStatus !== "CLOSED_TEMPORARILY"
+
+      )
+
+      .map(p => {
+
+        const tier = Object.hasOwn(
+          tiers,
+          p.priceLevel
+        )
+          ? tiers[p.priceLevel]
+          : null;
+
+        const valid =
+
+          typeof p.rating === "number" &&
+
+          p.userRatingCount > 0 &&
+
+          tier !== null;
+
+        let score = null;
+
+        if(valid){
+
+          const adjusted =
+
+            (
+              p.rating*p.userRatingCount+80
+            ) /
+
+            (
+              p.userRatingCount+20
+            );
+
+          score =
+
+            80*adjusted/5 +
+
+            20*(4-tier)/4;
+
+        }
+
+        return {
+          p,
+          tier,
+          score
+        };
+
+      })
+
+      .filter(x =>
+
+        x.tier === null ||
+
+        x.tier <= max
+
+      )
+
+      .sort((a,b) =>
+
+        (b.score ?? -1) -
+
+        (a.score ?? -1)
+
+      );
+
+    const box = $("placesResults");
+
+    for(const {p,tier,score} of rows){
+
+      const c = el(
+        "article",
+        undefined,
+        "item"
+      );
+
+      c.append(
+
+        el(
+          "h3",
+          p.displayName || "未提供名稱"
+        ),
+
+        el(
+          "p",
+          p.formattedAddress || "地址未提供"
+        ),
+
+        el(
+          "p",
+          "⭐ 評分 "+
+          (p.rating ?? "未提供")+
+          " · "+
+          (p.userRatingCount ?? 0)+
+          " 則"
+        ),
+
+        el(
+          "p",
+          "💰 價格等級 "+
+          (
+            tier === null
+              ? "未提供"
+              : tierNames[tier]
+          )
+        ),
+
+        el(
+          "small",
+          score === null
+            ? "資料不足，未參與排序"
+            : "依評分、評分數與價格等級排序"
+        )
+
+      );
+
+      const a = el(
+        "a",
+        "Google Maps 查看店家"
+      );
+
+      a.href =
+
+        p.googleMapsURI ||
+
+        "https://www.google.com/maps/search/?api=1&query=" +
+
+        encodeURIComponent(
+          p.displayName || area
+        );
+
+      a.target = "_blank";
+      a.rel = "noopener";
+
+      c.append(
+        el("p"),
+        a
+      );
+
+      for(const t of p.attributions || []){
+
+        if(!t.provider) continue;
+
+        const line = el(
+          "p",
+          "資料提供者 "
+        );
+
+        if(t.providerURI){
+
+          const l = el(
+            "a",
+            t.provider
+          );
+
+          l.href = t.providerURI;
+          l.target = "_blank";
+          l.rel = "noopener";
+
+          line.append(l);
+
+        } else {
+
+          line.append(t.provider);
+
+        }
+
+        c.append(line);
+      }
+
+      box.append(c);
+    }
+
+    $("searchStatus").textContent = rows.length
+
+      ? "找到 "+rows.length+
+        " 間店家，缺資料的店家列在後方。"
+
+      : "沒有符合條件的結果。";
+
+  } catch(err) {
+
+    $("searchStatus").textContent =
+
+      err.message || "搜尋失敗。";
+
+  } finally {
+
+    $("searchBtn").disabled = false;
+
+  }
+
+};
+
+// ========================
+// 啟動網站
+// ========================
+
+theme();
+refresh();
+
+</script>
+
+</body>
+</html>
