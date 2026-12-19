@@ -2,9 +2,8 @@
 <html lang="zh-Hant" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f7f3e9">
-<title>食刻選 2.0｜個人選餐助手</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>食刻選 AI 3.0｜美食選餐助手</title>
 
 <style>
 :root {
@@ -14,15 +13,15 @@
   --ink: #28362d;
   --muted: #697268;
   --line: #ded9c9;
-  --red: #cf4d33;
-  --red-hover: #ac3a25;
-  --red-soft: #fae2d6;
+  --red: #c94d34;
+  --red2: #a93c29;
+  --soft: #fae2d6;
   --green: #426a54;
-  --green-soft: #e5eddf;
-  --stage: #f9f4e7;
-  --dots: #ded3ba;
-  --shadow: #e6dfcf;
+  --mint: #e5eddf;
+  --stage: #f8f0df;
+  --dots: #dfd1b5;
   --input: #fffdf8;
+  --shadow: #e6dfcf;
 }
 
 html[data-theme="dark"] {
@@ -30,282 +29,199 @@ html[data-theme="dark"] {
   --bg: #1b211e;
   --card: #252d28;
   --ink: #f1ecdf;
-  --muted: #b0b9ac;
-  --line: #3d4940;
-  --red: #e77557;
-  --red-hover: #f18c70;
-  --red-soft: #493029;
+  --muted: #b1b9ac;
+  --line: #405047;
+  --red: #e77b5d;
+  --red2: #b34d34;
+  --soft: #493029;
   --green: #a6c8a6;
-  --green-soft: #304437;
+  --mint: #304437;
   --stage: #202821;
   --dots: #38453a;
-  --shadow: #141a16;
   --input: #202821;
+  --shadow: #141a16;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
-  min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Noto Sans TC", "Microsoft JhengHei",
+  font-family: "Microsoft JhengHei", "Noto Sans TC",
     "PingFang TC", system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
 }
 
-button, input, select {
+button, input, select, textarea {
   font: inherit;
-}
-
-button {
-  cursor: pointer;
   color: inherit;
 }
 
-button:disabled {
-  cursor: not-allowed;
-  opacity: .5;
-}
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
 
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #719d79;
+  outline: 3px solid #7b9e79;
   outline-offset: 3px;
 }
 
-[hidden] {
-  display: none !important;
+h1, h2, h3, p { margin: 0; }
+
+a {
+  color: var(--green);
+  text-underline-offset: 3px;
 }
 
-h1, h2, h3, p {
-  margin: 0;
-}
-
-.icon {
-  width: 20px;
-  height: 20px;
-  display: inline-block;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: none;
-}
-
-.svg-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-.topbar {
+header {
   background: var(--card);
   border-bottom: 1px solid var(--line);
 }
 
-.topbar-inner {
+.header, .page {
   max-width: 1200px;
-  min-height: 74px;
-  padding: 0 24px;
   margin: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.header {
+  min-height: 74px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   background: none;
   border: 0;
-  padding: 0;
   text-align: left;
+  padding: 0;
 }
 
-.brand-mark {
+.mark {
   width: 44px;
   height: 44px;
   border-radius: 15px;
   background: var(--red);
-  color: #fff8e8;
+  color: #fff4dd;
   display: grid;
   place-items: center;
+  font-size: 28px;
   transform: rotate(-5deg);
-  box-shadow: 0 3px 0 #a33b29;
+  box-shadow: 0 3px 0 var(--red2);
 }
 
-.brand-mark .icon {
-  width: 29px;
-  height: 29px;
-}
-
-.brand-name {
+.brand b {
   display: block;
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: .06em;
+  line-height: 1.2;
 }
 
-.brand-sub {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
+.brand small, .eyebrow {
   font-family: Georgia, serif;
-  font-size: 10px;
   font-weight: 700;
-  letter-spacing: .16em;
+  letter-spacing: .15em;
 }
 
-.header-right,
-.nav,
-.nav-btn {
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+nav {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.header-right {
-  gap: 20px;
-}
-
-.nav {
-  gap: 20px;
-  align-self: stretch;
-}
-
-.nav-btn {
-  position: relative;
-  gap: 6px;
+nav button {
   border: 0;
   background: none;
-  padding: 25px 2px;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 10px 6px;
   color: var(--muted);
-  font-weight: 750;
-  font-size: 15px;
-  white-space: nowrap;
 }
 
-.nav-btn.active {
+nav button.active {
   color: var(--red);
+  box-shadow: inset 0 -3px var(--red);
 }
 
-.nav-btn.active::after {
-  position: absolute;
-  content: "";
-  height: 3px;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: var(--red);
-  border-radius: 4px 4px 0 0;
-}
-
-.theme-btn,
-.icon-btn {
-  display: grid;
-  place-items: center;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  width: 38px;
-  height: 38px;
-}
-
-.theme-btn:hover,
-.icon-btn:hover {
-  background: var(--green-soft);
-}
-
-.page {
-  max-width: 1200px;
-  margin: auto;
-  padding: 0 24px 32px;
-}
+.page { padding-bottom: 30px; }
 
 .intro {
+  padding: 32px 0 24px;
   display: flex;
-  justify-content: space-between;
   align-items: flex-end;
-  gap: 16px;
-  padding: 34px 0 25px;
+  justify-content: space-between;
+  gap: 15px;
 }
 
 .eyebrow {
+  font-size: 12px;
+  color: var(--red);
   display: flex;
   align-items: center;
   gap: 9px;
-  color: var(--red);
-  font-family: Georgia, serif;
-  font-size: 12px;
-  letter-spacing: .17em;
-  font-weight: 700;
 }
 
 .eyebrow::before {
   content: "";
   width: 24px;
   height: 3px;
-  border-radius: 5px;
   background: var(--red);
+  border-radius: 3px;
 }
 
 h1 {
-  font-size: clamp(42px, 5.8vw, 74px);
+  font-size: clamp(40px, 5.5vw, 70px);
   font-weight: 900;
-  letter-spacing: -.045em;
   line-height: 1.2;
+  letter-spacing: -.045em;
   margin: 7px 0;
 }
 
-.accent {
-  color: var(--red);
+h2 {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.3;
 }
 
-.intro-copy {
+h3 {
+  font-size: 18px;
+  font-weight: 850;
+}
+
+.accent { color: var(--red); }
+.muted { color: var(--muted); }
+
+.sub, .meta {
   color: var(--muted);
-  font-size: 17px;
-  line-height: 1.6;
-}
-
-.date-badge,
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border-radius: 100px;
   font-size: 13px;
-  font-weight: 750;
+  line-height: 1.6;
+  margin-top: 4px;
 }
 
-.date-badge {
-  padding: 9px 14px;
-  background: var(--green-soft);
+.pill {
+  background: var(--mint);
   color: var(--green);
+  border-radius: 100px;
+  padding: 5px 11px;
+  font-weight: 750;
+  font-size: 13px;
   white-space: nowrap;
-}
-
-.date-badge .icon {
-  width: 17px;
-  height: 17px;
-}
-
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-  grid-template-areas:
-    "wheel settings"
-    "wheel result";
-  gap: 20px;
-  align-items: stretch;
 }
 
 .card {
@@ -313,2200 +229,2855 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 22px;
   box-shadow: 0 4px 0 var(--shadow);
+  padding: 23px;
   min-width: 0;
 }
 
-.wheel-card {
-  grid-area: wheel;
-  padding: 24px;
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(300px,1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.heading {
   display: flex;
-  flex-direction: column;
-}
-
-.settings-card {
-  grid-area: settings;
-  padding: 22px;
-}
-
-.result-card {
-  grid-area: result;
-  padding: 22px;
-}
-
-.card-heading {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-}
-
-.card-title {
-  font-size: 24px;
-  line-height: 1.3;
-  font-weight: 900;
-}
-
-.card-copy {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.6;
-  margin-top: 4px;
-}
-
-.pill {
-  background: var(--green-soft);
-  color: var(--green);
-  padding: 5px 10px;
-  white-space: nowrap;
+  flex-wrap: wrap;
 }
 
 .stage {
   position: relative;
   display: grid;
   place-items: center;
-  flex: 1;
-  min-height: 355px;
-  margin: 18px 0;
-  padding: 15px 0;
-  overflow: hidden;
-  border-radius: 17px;
-  border: 1px solid var(--line);
+  min-height: 300px;
+  margin: 16px 0;
+  padding: 12px 0;
   background-color: var(--stage);
-  background-image: radial-gradient(var(--dots) 1px, transparent 1px);
+  background-image:
+    radial-gradient(var(--dots) 1px, transparent 1px);
   background-size: 17px 17px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  overflow: hidden;
 }
 
 .wheel-wrap {
   position: relative;
-  width: min(82%, 400px);
+  width: min(84%,385px);
   aspect-ratio: 1;
 }
 
-.wheel-rotor {
-  width: 100%;
+.rotor {
   height: 100%;
+  width: 100%;
+  filter: drop-shadow(0 6px 0 #38281633);
   transform: rotate(0deg);
-  transform-origin: center;
-  filter: drop-shadow(0 6px 0 rgba(56, 40, 22, .2));
 }
 
-.wheel-rotor.turning {
-  transition: transform 3.8s cubic-bezier(.12, .67, .12, 1);
+.rotor.turning {
+  transition: transform 3.8s cubic-bezier(.12,.67,.12,1);
 }
 
-.wheel-rotor svg {
-  display: block;
+.rotor svg {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 .pointer {
   position: absolute;
-  top: -5px;
+  top: -4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 37px;
-  height: 42px;
-  z-index: 2;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .2));
+  width: 35px;
+  height: 40px;
+  filter: drop-shadow(0 2px 2px #0003);
 }
 
 .spark {
   position: absolute;
-  width: 28px;
-  height: 28px;
   color: var(--red);
+  font-size: 30px;
+  top: 14%;
+  left: 5%;
   pointer-events: none;
 }
 
-.spark.one {
-  top: 18%;
-  left: 7%;
-  transform: rotate(12deg);
-}
-
 .spark.two {
-  right: 7%;
-  bottom: 18%;
-  color: #c39339;
-  width: 35px;
-  height: 35px;
-  transform: rotate(-12deg);
+  color: #c79539;
+  top: auto;
+  left: auto;
+  bottom: 14%;
+  right: 5%;
 }
 
 .btn {
   display: inline-flex;
-  justify-content: center;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 7px;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: var(--card);
-  font-size: 14px;
+  padding: 9px 14px;
   font-weight: 800;
-  padding: 10px 15px;
-  line-height: 1.4;
+  font-size: 14px;
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--green-soft);
+  background: var(--mint);
 }
 
-.btn-primary {
-  color: #fffaf0;
+.primary {
   background: var(--red);
-  border-color: #ad3c27;
-  box-shadow: 0 3px 0 #a53c28;
+  border-color: var(--red2);
+  color: #fffaf0;
+  box-shadow: 0 3px 0 var(--red2);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--red-hover);
+.primary:hover:not(:disabled) {
+  background: var(--red2);
+  color: #fffaf0;
 }
 
-.btn-soft {
-  background: var(--red-soft);
-  color: var(--red);
+.soft {
+  background: var(--soft);
   border-color: transparent;
-}
-
-.btn-soft:hover:not(:disabled) {
-  background: var(--green-soft);
-}
-
-.btn-danger {
   color: var(--red);
 }
 
-.spin-actions {
+.danger { color: var(--red); }
+
+.actions {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.spin-btn {
-  min-width: 230px;
-  padding: 13px 25px;
-  font-size: 19px;
-}
+.center { text-align: center; }
 
-.spin-hint {
-  min-height: 21px;
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.5;
-  text-align: center;
-}
-
-.settings-card fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
+.spin {
+  min-width: 215px;
+  padding: 12px 22px;
+  font-size: 18px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  margin-top: 16px;
+  gap: 6px;
+  margin-top: 15px;
 }
 
-.field label,
-.field-label {
+label, .label {
+  font-weight: 750;
   font-size: 14px;
-  font-weight: 800;
 }
 
-.field input,
-.field select,
-.search {
+input:not([type=checkbox]), select, textarea {
   width: 100%;
   min-width: 0;
   background: var(--input);
-  color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 9px 11px;
 }
 
-.input-unit {
+.check {
   display: flex;
   align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--input);
+  gap: 7px;
+  font-weight: 650;
 }
 
-.input-unit input {
-  border: 0;
-  background: transparent;
-  flex: 1;
-  width: 0;
-}
-
-.input-unit span {
-  padding: 0 12px;
-  font-size: 14px;
-  color: var(--muted);
+input[type=checkbox] {
+  accent-color: var(--green);
+  width: 17px;
+  height: 17px;
 }
 
 .periods {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4,1fr);
   gap: 5px;
 }
 
-.period-btn {
-  border: 1px solid var(--line);
-  background: transparent;
-  border-radius: 9px;
-  padding: 8px 3px;
-  font-size: 14px;
-  font-weight: 750;
-}
+.periods button { padding: 8px 3px; }
 
-.period-btn[aria-pressed="true"] {
+.periods button.active,
+.tabs button.active {
   background: var(--ink);
   color: var(--card);
   border-color: var(--ink);
 }
 
-.switch-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 0;
-  cursor: pointer;
-}
-
-.switch-row:first-of-type {
-  margin-top: 10px;
-}
-
-.switch-row + .switch-row {
+.rule {
   border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 15px;
 }
 
-.switch-copy strong {
-  display: block;
-  font-size: 15px;
-}
-
-.switch-copy small {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  margin-top: 2px;
-}
-
-.switch {
-  appearance: none;
-  width: 42px;
-  height: 24px;
-  background: var(--line);
-  border-radius: 100px;
-  position: relative;
-  cursor: pointer;
-  margin: 0;
-  flex: none;
-}
-
-.switch::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fffdf6;
-  box-shadow: 0 1px 3px #0003;
-  transition: transform .2s;
-}
-
-.switch:checked {
-  background: var(--green);
-}
-
-.switch:checked::after {
-  transform: translateX(18px);
-}
-
-.result-label {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  color: var(--red);
-}
-
-.result-empty {
-  padding: 17px 0 3px;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.result-empty strong {
-  display: block;
-  color: var(--ink);
-  font-size: 20px;
-  margin-bottom: 4px;
-}
-
-.result-meal {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  margin: 14px 0;
-}
+.result { margin-top: 15px; }
 
 .result-name {
-  font-size: 27px;
+  font-size: 26px;
   font-weight: 900;
-  line-height: 1.3;
   overflow-wrap: anywhere;
+  line-height: 1.3;
 }
 
-.result-meta {
-  color: var(--muted);
-  font-size: 14px;
-  margin-top: 4px;
-}
-
-.result-actions {
+.foodline {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 11px 0;
 }
 
-.result-actions .btn {
-  flex: 1;
-}
-
-.food-art {
+.tile {
   width: 58px;
   height: 58px;
+  border-radius: 15px;
+  background: #f3d5a8;
   display: grid;
   place-items: center;
   flex: none;
-  border-radius: 15px;
-  background: #f3d5a8;
+  font-size: 29px;
+  color: #493e30;
 }
 
-.food-art svg {
-  width: 88%;
-  height: 88%;
-}
-
-.result-meal .food-art {
+.result .tile {
   width: 76px;
   height: 76px;
+  font-size: 40px;
 }
 
-.list-panel,
-.history-panel {
-  padding: 24px;
-}
-
-.panel-top {
+.tabs {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
+  margin: 15px 0;
 }
 
-.search {
-  max-width: 340px;
-  margin: 17px 0 5px;
-}
-
-.meal-grid {
+.form-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 0 16px;
+}
+
+.full { grid-column: 1/-1; }
+
+.notice {
+  background: var(--mint);
+  color: var(--green);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 13px;
+  margin: 14px 0;
+}
+
+.results-grid, .meal-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 12px;
   margin-top: 14px;
 }
 
-.meal-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.item {
   border: 1px solid var(--line);
   border-radius: 15px;
-  padding: 12px;
+  padding: 14px;
   min-width: 0;
 }
 
-.meal-info {
-  flex: 1;
-  min-width: 0;
+.item .foodline { margin: 0 0 9px; }
+
+.item h3 { overflow-wrap: anywhere; }
+
+.item .actions { margin-top: 10px; }
+
+.reason {
+  font-size: 14px;
+  margin: 8px 0;
+  line-height: 1.65;
 }
 
-.meal-name {
-  font-weight: 850;
-  font-size: 17px;
-  overflow-wrap: anywhere;
-}
-
-.meal-meta {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.6;
-  margin-top: 3px;
-}
-
-.row-actions {
+.meal-grid .item {
   display: flex;
-  gap: 5px;
-  flex: none;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.row-actions .icon-btn {
-  width: 33px;
-  height: 33px;
-}
-
-.favorite.active {
-  color: var(--red);
-  background: var(--red-soft);
-}
-
-.favorite.active .icon {
-  fill: var(--red);
+.grow {
+  flex: 1;
+  min-width: 100px;
 }
 
 .empty {
-  padding: 32px 10px;
+  padding: 23px 8px;
   text-align: center;
   color: var(--muted);
-  line-height: 1.7;
 }
 
-.history-list {
-  margin-top: 16px;
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 9px;
 }
 
-.history-item {
+.choices button {
+  text-align: left;
+  justify-content: flex-start;
+}
+
+.history-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 
-.history-item time {
+.history-row time {
+  font-size: 12px;
   color: var(--muted);
-  font-size: 13px;
   text-align: right;
 }
 
-.footer {
-  margin-top: 22px;
+footer {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
   font-size: 12px;
   color: var(--muted);
-  line-height: 1.6;
-}
-
-.footer span:last-child {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.footer .icon {
-  width: 15px;
-  height: 15px;
+  margin-top: 22px;
 }
 
 dialog {
   background: var(--card);
   color: var(--ink);
-  width: min(440px, calc(100% - 28px));
-  max-height: 90vh;
   border: 1px solid var(--line);
-  border-radius: 21px;
-  padding: 24px;
-  box-shadow: 0 14px 45px #0003;
+  border-radius: 20px;
+  padding: 22px;
+  width: min(440px,calc(100% - 24px));
+  max-height: 90vh;
 }
 
-dialog::backdrop {
-  background: #17201766;
-}
-
-.check-group {
-  display: flex;
-  gap: 13px;
-  flex-wrap: wrap;
-  padding: 5px 0;
-}
-
-.check-group label,
-.editor-favorite {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 14px;
-}
-
-input[type="checkbox"] {
-  accent-color: var(--green);
-}
-
-.dialog-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 22px;
-  flex-wrap: wrap;
-}
-
-.dialog-actions .btn-primary {
-  box-shadow: none;
-}
-
-#deleteMeal {
-  margin-right: auto;
-}
+dialog::backdrop { background: #18221b66; }
 
 .error {
   color: var(--red);
-  font-size: 13px;
-  margin-top: 8px;
+  font-size: 14px;
+  margin: 8px 0;
 }
 
 .toast {
   position: fixed;
-  bottom: 20px;
+  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
   background: var(--ink);
   color: var(--card);
-  padding: 11px 19px;
   border-radius: 100px;
-  box-shadow: 0 4px 20px #0002;
-  z-index: 20;
-  max-width: calc(100% - 28px);
-  text-align: center;
+  padding: 10px 16px;
   font-size: 14px;
-  font-weight: 750;
+  z-index: 5;
+  max-width: 94%;
+  text-align: center;
 }
 
-.confetti {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 15;
-}
-
-.confetti-piece {
-  position: absolute;
-  top: -22px;
-  width: 10px;
-  height: 15px;
-  border-radius: 3px;
-  animation: confetti-fall 2.2s ease-in forwards;
-}
-
-@keyframes confetti-fall {
-  0% {
-    transform: translateY(-20px) rotate(0);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(110vh) rotate(680deg);
-    opacity: 0;
+@media(max-width:850px) {
+  .grid { grid-template-columns: 1fr; }
+  .stage { min-height: 250px; }
+  .header {
+    flex-wrap: wrap;
+    padding-top: 10px;
+    padding-bottom: 6px;
   }
 }
 
-@media (max-width: 900px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1.15fr) minmax(290px, 1fr);
-    gap: 14px;
-  }
-
-  .wheel-card,
-  .settings-card,
-  .result-card {
-    padding: 18px;
-  }
-
-  .stage {
-    min-height: 280px;
-  }
-
-  .meal-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .header-right,
-  .nav {
-    gap: 12px;
-  }
-}
-
-@media (max-width: 700px) {
-  .topbar-inner,
-  .page {
+@media(max-width:600px) {
+  .header, .page {
     padding-left: 15px;
     padding-right: 15px;
   }
 
-  .topbar-inner {
-    min-height: 64px;
-    flex-wrap: wrap;
-    gap: 0 8px;
-  }
+  .intro { padding: 21px 0 16px; display: block; }
 
-  .brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
-  }
+  .intro .pill { margin-top: 8px; }
 
-  .brand {
-    gap: 8px;
-    padding: 10px 0;
-  }
+  .card { padding: 16px; border-radius: 18px; }
 
-  .brand-name {
-    font-size: 20px;
-  }
-
-  .brand-sub {
-    font-size: 8px;
-  }
-
-  .nav-btn {
-    font-size: 13px;
-    padding: 18px 0;
-  }
-
-  .nav-btn .icon {
-    display: none;
-  }
-
-  .header-right,
-  .nav {
-    gap: 10px;
-  }
-
-  .theme-btn {
-    width: 32px;
-    height: 32px;
-  }
-
-  .intro {
-    padding: 24px 0 17px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 9px;
-  }
-
-  .intro-copy {
-    font-size: 15px;
-  }
-
-  .date-badge {
-    padding: 5px 10px;
-    font-size: 12px;
-  }
-
-  .workspace {
+  .form-grid, .results-grid, .meal-grid {
     grid-template-columns: 1fr;
-    grid-template-areas:
-      "settings"
-      "wheel"
-      "result";
   }
 
-  .stage {
-    min-height: 0;
+  nav { gap: 5px; }
+
+  nav button {
+    font-size: 13px;
+    padding: 8px 5px;
   }
 
-  .wheel-wrap {
-    width: min(86%, 340px);
-  }
+  .stage { min-height: 0; }
 
-  .card {
-    border-radius: 18px;
-  }
-
-  .list-panel,
-  .history-panel {
-    padding: 16px;
-  }
-
-  .history-item {
-    flex-wrap: wrap;
-  }
-
-  .history-item time {
-    margin-left: auto;
-  }
+  .wheel-wrap { width: min(85%,340px); }
 }
 
-@media (max-width: 380px) {
-  .brand-sub {
-    display: none;
-  }
-
-  .header-right,
-  .nav {
-    gap: 7px;
-  }
-
-  .meal-item {
-    gap: 8px;
-    padding: 9px;
-  }
-
-  .meal-item .food-art {
-    width: 43px;
-    height: 43px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
-  }
+@media(prefers-reduced-motion:reduce) {
+  .rotor.turning { transition: none; }
 }
 </style>
 </head>
 
 <body>
 
-<!-- 共用圖示 -->
-<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <symbol id="i-bowl" viewBox="0 0 32 32">
-    <path d="M3 16h26c-1 7-6 11-13 11S4 23 3 16Z"/>
-    <path d="M10 29h12M10 12c-3-3 3-4 0-7
-      M16 12c-3-3 3-5 0-8M22 12c-3-3 3-4 0-7"/>
-  </symbol>
-
-  <symbol id="i-wheel" viewBox="0 0 24 24">
-    <circle cx="12" cy="12" r="9"/>
-    <circle cx="12" cy="12" r="2"/>
-    <path d="M12 3v7m0 4v7M3 12h7m4 0h7
-      M5.6 5.6l5 5m2.8 2.8 5 5m0-12.8-5 5m-2.8 2.8-5 5"/>
-  </symbol>
-
-  <symbol id="i-list" viewBox="0 0 24 24">
-    <rect x="3" y="4" width="18" height="16" rx="3"/>
-    <path d="M7 9h2m3 0h5M7 15h2m3 0h5"/>
-  </symbol>
-
-  <symbol id="i-clock" viewBox="0 0 24 24">
-    <circle cx="12" cy="12" r="9"/>
-    <path d="M12 6v6l4 3"/>
-  </symbol>
-
-  <symbol id="i-sun" viewBox="0 0 24 24">
-    <circle cx="12" cy="12" r="4"/>
-    <path d="M12 2v3m0 14v3M2 12h3m14 0h3
-      M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>
-  </symbol>
-
-  <symbol id="i-moon" viewBox="0 0 24 24">
-    <path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>
-  </symbol>
-
-  <symbol id="i-heart" viewBox="0 0 24 24">
-    <path d="M12 21 4 13C-2 7 6 1 12 8c6-7 14-1 8 5Z"/>
-  </symbol>
-
-  <symbol id="i-shuffle" viewBox="0 0 24 24">
-    <path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4
-      M3 18h3c2 0 4-3 5-5M14 9c1-2 2-3 4-3h3m-4-4 4 4-4 4"/>
-  </symbol>
-
-  <symbol id="i-check" viewBox="0 0 24 24">
-    <path d="m4 12 5 5L20 6"/>
-  </symbol>
-
-  <symbol id="i-plus" viewBox="0 0 24 24">
-    <path d="M12 5v14M5 12h14"/>
-  </symbol>
-
-  <symbol id="i-edit" viewBox="0 0 24 24">
-    <path d="m4 20 4-1L20 7l-3-3L5 16 4 20Zm10-14 4 4"/>
-  </symbol>
-
-  <symbol id="i-close" viewBox="0 0 24 24">
-    <path d="m6 6 12 12M18 6 6 18"/>
-  </symbol>
-
-  <symbol id="i-calendar" viewBox="0 0 24 24">
-    <rect x="3" y="5" width="18" height="16" rx="3"/>
-    <path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2"/>
-  </symbol>
-
-  <symbol id="i-spark" viewBox="0 0 32 32">
-    <path d="M16 1c2 9 5 12 15 15-10 3-13 6-15 15
-      C14 22 10 19 1 16 10 13 14 10 16 1Z"
-      fill="currentColor" stroke="none"/>
-  </symbol>
-
-  <symbol id="i-save" viewBox="0 0 24 24">
-    <path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8"/>
-  </symbol>
-</svg>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <button class="brand" id="brand" aria-label="回到食刻選首頁">
-      <span class="brand-mark">
-        <svg class="icon"><use href="#i-bowl"/></svg>
-      </span>
+<header>
+  <div class="header">
+    <button class="brand" id="home">
+      <span class="mark">♨</span>
       <span>
-        <span class="brand-name">食刻選</span>
-        <span class="brand-sub">MEAL PICKER 2.0</span>
+        <b>食刻選</b>
+        <small>MEAL PICKER 3.0</small>
       </span>
     </button>
 
-    <div class="header-right">
-      <nav class="nav" aria-label="主要導覽">
-        <button class="nav-btn active" data-view="picker">選餐轉盤</button>
-        <button class="nav-btn" data-view="meals">餐點清單</button>
-        <button class="nav-btn" data-view="history">用餐紀錄</button>
-      </nav>
-
-      <button class="theme-btn" id="themeBtn" aria-label="切換深色模式">
-        <svg class="icon"><use href="#i-moon"/></svg>
-      </button>
-    </div>
+    <nav aria-label="主要導覽">
+      <button data-view="wheel" class="active">選餐轉盤</button>
+      <button data-view="assistant">美食助手</button>
+      <button data-view="meals">餐點清單</button>
+      <button data-view="history">用餐紀錄</button>
+      <button id="theme" aria-label="切換深色模式">☾</button>
+    </nav>
   </div>
 </header>
 
 <main class="page">
+
   <section class="intro">
     <div>
       <div class="eyebrow">PERSONAL MEAL PICKER</div>
-      <h1 id="pageTitle">今天<span class="accent">吃什麼</span>？</h1>
-      <p class="intro-copy" id="introCopy">
-        挑個時段、設定預算，下一餐交給食刻選。
+      <h1 id="title">今天<span class="accent">吃什麼</span>？</h1>
+      <p class="muted" id="subtitle">
+        找美食、選餐點，把下一餐交給食刻選。
       </p>
     </div>
-
-    <div class="date-badge">
-      <svg class="icon"><use href="#i-calendar"/></svg>
-      <span id="today"></span>
-    </div>
+    <span class="pill" id="date"></span>
   </section>
 
-  <!-- 選餐頁面 -->
-  <section id="pickerView" class="workspace">
-    <article class="card wheel-card">
-      <div class="card-heading">
+  <!-- 選餐轉盤 -->
+  <section id="wheelView" class="grid">
+
+    <article class="card">
+
+      <div class="heading">
         <div>
-          <h2 class="card-title">餐點轉盤</h2>
-          <p class="card-copy">讓今天的選擇變簡單</p>
+          <h2>餐點轉盤</h2>
+          <p class="sub">從符合條件的餐點中抽選</p>
         </div>
-        <span class="pill" id="poolCount">0 道餐點</span>
+        <span id="count" class="pill"></span>
       </div>
 
       <div class="stage">
-        <svg class="icon spark one"><use href="#i-spark"/></svg>
-        <svg class="icon spark two"><use href="#i-spark"/></svg>
+        <span class="spark">✦</span>
+        <span class="spark two">✦</span>
 
         <div class="wheel-wrap">
-          <div id="wheelRotor" class="wheel-rotor"
-               role="img" aria-label="餐點抽選轉盤"></div>
+          <div id="rotor" class="rotor"
+               role="img" aria-label="餐點轉盤"></div>
 
-          <svg class="pointer" viewBox="0 0 36 40" aria-hidden="true">
+          <svg class="pointer" viewBox="0 0 36 40"
+               aria-hidden="true">
             <path d="M3 5Q3 2 7 2h22q4 0 4 4
-              L20 35q-2 4-4 0L3 7Z"
-              fill="#cf4d33" stroke="#fff5de"
-              stroke-width="2.5" stroke-linejoin="round"/>
+                     L20 35q-2 4-4 0L3 7Z"
+                  fill="#c94d34"
+                  stroke="#fff5de"
+                  stroke-width="2.5"/>
             <circle cx="18" cy="9" r="3" fill="#ffe3a3"/>
           </svg>
         </div>
       </div>
 
-      <div class="spin-actions">
-        <button class="btn btn-primary spin-btn" id="spinBtn">
-          <svg class="icon"><use href="#i-shuffle"/></svg>
-          <span id="spinText">開始抽選</span>
+      <div class="center">
+        <button id="spin" class="btn primary spin">
+          ⤨ 開始抽選
         </button>
-        <p class="spin-hint" id="spinHint" role="status"></p>
+        <p id="spinHint" class="sub" role="status"></p>
       </div>
+
+      <div class="rule result" id="wheelResult"
+           aria-live="polite"></div>
     </article>
 
-    <aside class="card settings-card">
-      <div class="card-heading">
-        <div>
-          <h2 class="card-title">選餐條件</h2>
-          <p class="card-copy">依照今天的需求調整</p>
-        </div>
-        <svg class="icon accent"><use href="#i-list"/></svg>
-      </div>
+    <aside class="card">
+      <h2>選餐條件</h2>
+      <p class="sub">調整時段、預算與喜好</p>
 
-      <fieldset id="settingsFieldset">
+      <fieldset id="wheelFields"
+        style="border:0;padding:0;margin:0;min-width:0">
+
         <div class="field">
-          <span class="field-label" id="periodLabel">用餐時段</span>
-          <div class="periods" id="periods"
-               role="group" aria-labelledby="periodLabel"></div>
+          <span class="label">用餐時段</span>
+          <div id="periods" class="periods"></div>
         </div>
 
         <div class="field">
-          <label for="budget">最高預算</label>
-          <div class="input-unit">
-            <input id="budget" type="number" min="0" step="1"
-                   placeholder="不限">
-            <span>元</span>
-          </div>
+          <label for="wheelBudget">最高預算（元）</label>
+          <input id="wheelBudget" type="number"
+                 min="0" step="1" placeholder="不限">
         </div>
 
         <div class="field">
-          <label for="category">餐點類型</label>
-          <select id="category">
-            <option value="全部">全部類型</option>
-            <option value="中式">中式</option>
-            <option value="日式">日式</option>
-            <option value="西式">西式</option>
-            <option value="輕食">輕食</option>
-            <option value="其他">其他</option>
-          </select>
+          <label for="wheelCat">餐點類型</label>
+          <select id="wheelCat"></select>
         </div>
 
-        <label class="switch-row">
-          <span class="switch-copy">
-            <strong>只抽最愛</strong>
-            <small>只從愛心收藏的餐點中選擇</small>
-          </span>
-          <input class="switch" id="favoritesOnly" type="checkbox">
-        </label>
+        <div class="field">
+          <label class="check">
+            <input id="favOnly" type="checkbox">
+            只抽最愛
+          </label>
+        </div>
 
-        <label class="switch-row">
-          <span class="switch-copy">
-            <strong>避免重複</strong>
-            <small>暫時排除最近抽過的 3 道餐點</small>
-          </span>
-          <input class="switch" id="noRepeat" type="checkbox">
-        </label>
+        <div class="field">
+          <label class="check">
+            <input id="noRepeat" type="checkbox">
+            避開最近抽過的 3 道
+          </label>
+        </div>
       </fieldset>
+
+      <div class="rule">
+        <button class="btn soft" data-view="assistant">
+          ✦ 開啟美食助手
+        </button>
+      </div>
     </aside>
 
-    <aside class="card result-card">
-      <div class="result-label">
-        <svg class="icon"><use href="#i-spark"/></svg>
-        本次抽選結果
-      </div>
-      <div id="resultContent" aria-live="polite"></div>
-    </aside>
   </section>
 
-  <!-- 餐點管理頁面 -->
-  <section id="mealsView" class="card list-panel" hidden>
-    <div class="panel-top">
-      <div>
-        <h2 class="card-title">我的餐點清單</h2>
-        <p class="card-copy">管理餐點、價格、時段與最愛</p>
-      </div>
+  <!-- 美食助手 -->
+  <section id="assistantView" class="card" hidden>
 
-      <button class="btn btn-primary" id="addMeal">
-        <svg class="icon"><use href="#i-plus"/></svg>
-        新增餐點
+    <div class="heading">
+      <div>
+        <h2>✦ 美食助手</h2>
+        <p class="sub">推薦餐食靈感，搜尋附近店家。</p>
+      </div>
+      <span class="pill">免費個人版</span>
+    </div>
+
+    <div class="tabs" id="modes">
+      <button class="btn active" data-mode="food">
+        餐食靈感
+      </button>
+      <button class="btn" data-mode="near">
+        附近餐廳
       </button>
     </div>
 
-    <input class="search" id="mealSearch" type="search"
-           placeholder="搜尋餐點名稱或類型" aria-label="搜尋餐點">
+    <fieldset id="assistFields"
+      style="border:0;padding:0;margin:0;min-width:0">
 
-    <p class="card-copy" id="mealCount"></p>
-    <div class="meal-grid" id="mealList"></div>
-  </section>
+      <div class="form-grid">
 
-  <!-- 用餐紀錄頁面 -->
-  <section id="historyView" class="card history-panel" hidden>
-    <div class="panel-top">
-      <div>
-        <h2 class="card-title">用餐紀錄</h2>
-        <p class="card-copy">按下「就吃這個」後才會加入紀錄</p>
+        <div class="field">
+          <label for="assistPeriod">用餐時段</label>
+          <select id="assistPeriod">
+            <option>不限</option>
+            <option>早餐</option>
+            <option>午餐</option>
+            <option>晚餐</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="assistBudget">每人預算（元）</label>
+          <input id="assistBudget" type="number"
+                 min="0" step="1" placeholder="例如 150">
+        </div>
+
+        <div class="field full">
+          <label for="taste">口味偏好</label>
+          <input id="taste" maxlength="100"
+                 placeholder="例如 清淡、想吃麵、份量多">
+        </div>
+
+        <div class="field full">
+          <label for="exclude">排除關鍵字（選填）</label>
+          <input id="exclude" maxlength="100"
+                 placeholder="用逗號分隔，例如 牛肉,花生">
+          <p class="sub">
+            僅比對已知名稱與標籤，無法確認完整食材。
+          </p>
+        </div>
+
       </div>
 
-      <button class="btn btn-danger" id="clearHistory">
+      <div id="nearFields" hidden>
+
+        <div class="field">
+          <label for="area">地區或地標</label>
+          <input id="area" maxlength="100"
+                 placeholder="例如 台北車站">
+
+          <div class="actions">
+            <button type="button" class="btn" id="findArea">
+              尋找地區
+            </button>
+            <button type="button" class="btn" id="locate">
+              使用目前位置
+            </button>
+          </div>
+
+          <p class="sub">
+            地名會送至 Photon 查詢。
+            選定地區後，座標會送至 Overpass
+            搜尋約 1 公里內的店家。
+          </p>
+        </div>
+
+        <div id="areaChoices" class="choices"></div>
+      </div>
+
+      <div class="field">
+        <label class="check">
+          <input id="knownOnly" type="checkbox">
+          只顯示價格已知且符合預算的項目
+        </label>
+      </div>
+
+    </fieldset>
+
+    <div class="notice">
+      <div class="heading">
+        <strong>本機 AI 語意比對</strong>
+        <button id="loadAI" class="btn soft">啟用 AI</button>
+      </div>
+
+      <p id="aiStatus" class="sub" role="status">
+        首次啟用會下載大型模型，需要網路與足夠記憶體。
+        未啟用時使用關鍵字排序。
+      </p>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="recommend">
+        ✦ 推薦餐食
+      </button>
+    </div>
+
+    <p id="assistStatus" class="sub" role="status"
+       aria-live="polite"></p>
+
+    <div id="recommendations" class="results-grid"></div>
+
+    <p class="sub">
+      店家資料來自
+      <a href="https://www.openstreetmap.org/copyright"
+         target="_blank" rel="noopener">
+        © OpenStreetMap 貢獻者（ODbL）
+      </a>。
+      價格與評分可能缺漏或過時。
+      餐食靈感的價格為範例估價。
+    </p>
+
+  </section>
+
+  <!-- 餐點清單 -->
+  <section id="mealsView" class="card" hidden>
+
+    <div class="heading">
+      <div>
+        <h2>我的餐點清單</h2>
+        <p class="sub">管理價格、最愛與個人評分</p>
+      </div>
+      <button id="add" class="btn primary">
+        ＋ 新增餐點
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="search">搜尋清單</label>
+      <input id="search" type="search"
+             placeholder="餐點名稱或類型">
+    </div>
+
+    <p class="sub" id="listCount"></p>
+    <div id="mealList" class="meal-grid"></div>
+  </section>
+
+  <!-- 用餐紀錄 -->
+  <section id="historyView" class="card" hidden>
+
+    <div class="heading">
+      <div>
+        <h2>用餐紀錄</h2>
+        <p class="sub">按「就吃這個」後才會記錄</p>
+      </div>
+
+      <button class="btn danger" id="clearHistory">
         清除紀錄
       </button>
     </div>
 
-    <div class="history-list" id="historyList"></div>
+    <div id="historyList"></div>
   </section>
 
-  <footer class="footer">
-    <span>食刻選 2.0 · 讓每一餐輕鬆決定</span>
-    <span>
-      <svg class="icon"><use href="#i-save"/></svg>
-      <span id="storageNote">資料儲存在此瀏覽器</span>
-    </span>
+  <footer>
+    <span>食刻選 AI 3.0</span>
+    <span id="storageNote">資料儲存在此瀏覽器</span>
   </footer>
+
 </main>
 
-<!-- 新增與編輯餐點 -->
-<dialog id="mealDialog" aria-labelledby="dialogTitle">
-  <form id="mealForm">
-    <div class="card-heading">
-      <h2 class="card-title" id="dialogTitle">新增餐點</h2>
-      <button type="button" class="icon-btn" id="closeDialog"
-              aria-label="關閉">
-        <svg class="icon"><use href="#i-close"/></svg>
+<!-- 新增及編輯 -->
+<dialog id="editor">
+
+  <form id="editForm">
+
+    <div class="heading">
+      <h2 id="editTitle">新增餐點</h2>
+      <button type="button" class="btn" id="closeEdit">
+        關閉
       </button>
     </div>
 
     <div class="field">
-      <label for="foodName">餐點名稱</label>
-      <input id="foodName" maxlength="32" required
-             placeholder="例如：雞腿便當">
+      <label for="editName">名稱</label>
+      <input id="editName" maxlength="60" required>
     </div>
 
-    <div class="field">
-      <label for="foodPrice">價格（元）</label>
-      <input id="foodPrice" type="number" min="0" step="1"
-             required placeholder="例如：100">
-    </div>
+    <div class="form-grid">
 
-    <div class="field">
-      <label for="foodCategory">餐點類型</label>
-      <select id="foodCategory">
-        <option>中式</option>
-        <option>日式</option>
-        <option>西式</option>
-        <option>輕食</option>
-        <option>其他</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <span class="field-label">適合時段</span>
-      <div class="check-group">
-        <label><input type="checkbox" name="foodPeriod" value="早餐">早餐</label>
-        <label><input type="checkbox" name="foodPeriod" value="午餐">午餐</label>
-        <label><input type="checkbox" name="foodPeriod" value="晚餐">晚餐</label>
+      <div class="field">
+        <label for="editPrice">價格（元，選填）</label>
+        <input id="editPrice" type="number"
+               min="0" step="1" placeholder="未知">
       </div>
+
+      <div class="field">
+        <label for="editRating">個人評分（1–5）</label>
+        <input id="editRating" type="number"
+               min="1" max="5" step=".1"
+               placeholder="未評分">
+      </div>
+
     </div>
 
     <div class="field">
-      <label class="editor-favorite">
-        <input type="checkbox" id="foodFavorite">
+      <label for="editCat">類型</label>
+      <select id="editCat"></select>
+    </div>
+
+    <div class="field">
+      <span class="label">適合時段</span>
+      <div class="actions" id="editPeriods"></div>
+    </div>
+
+    <div class="field">
+      <label for="editTags">口味或備註</label>
+      <input id="editTags" maxlength="100"
+             placeholder="例如 清淡、份量大">
+    </div>
+
+    <div class="field">
+      <label class="check">
+        <input id="editFav" type="checkbox">
         加入最愛
       </label>
     </div>
 
-    <p id="formError" class="error" role="alert" hidden></p>
+    <p id="editError" class="error" role="alert"></p>
 
-    <div class="dialog-actions">
-      <button type="button" class="btn btn-danger"
-              id="deleteMeal" hidden>刪除</button>
-      <button type="button" class="btn" id="cancelDialog">取消</button>
-      <button type="submit" class="btn btn-primary">儲存餐點</button>
+    <div class="actions" style="margin-top:15px">
+      <button type="button" id="delete"
+              class="btn danger">刪除</button>
+      <button type="submit" class="btn primary">儲存</button>
     </div>
+
   </form>
+
 </dialog>
 
-<div class="confetti" id="confetti" aria-hidden="true"></div>
-<div class="toast" id="toast" role="status" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script>
-(function () {
+(function(){
 "use strict";
 
 const $ = id => document.getElementById(id);
-const icon = name =>
-  `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-const periods = ["早餐", "午餐", "晚餐"];
-const categories = ["中式", "日式", "西式", "輕食", "其他"];
-const storageKey = "meal-picker-v2";
+const periods = ["早餐","午餐","晚餐"];
+const cats = ["中式","日式","西式","輕食","其他"];
 
-const categoryColors = {
-  "中式": "#f4c9b3",
-  "日式": "#f4dc9f",
-  "西式": "#c9dfb6",
-  "輕食": "#bbd9cb",
-  "其他": "#dfc8e3"
-};
-
-const wheelColors = [
-  "#f3aa8e", "#f3cf72", "#b5cf9a", "#eaa385",
-  "#9ec6b8", "#efbd7d", "#b4caa4", "#edaa91"
+const colors = [
+  "#f3aa8e","#f3cf72","#b5cf9a","#eaa385",
+  "#9ec6b8","#efbd7d","#b4caa4","#edaa91"
 ];
 
-function uid() {
-  return Date.now().toString(36) + "-" +
-    Math.random().toString(36).slice(2, 10);
-}
+const esc = x => String(x ?? "").replace(
+  /[&<>"']/g,
+  c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]
+);
 
-function esc(value) {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+const uid = () =>
+  Date.now().toString(36) + "-" +
+  Math.random().toString(36).slice(2,10);
 
-/* 餐點插畫 */
+/* 預設餐點，價格為範例估價 */
 
-const art = {
-  noodles: `
-    <path d="M8 35h48c-2 15-11 22-24 22S10 50 8 35Z" fill="#db7454"/>
-    <ellipse cx="32" cy="35" rx="24" ry="11" fill="#f4d381"/>
-    <path d="M15 33c5-5 9 4 14 0s9 4 16 0
-      m-26 6c5-4 9 3 14-1s8 2 13-1"
-      fill="none" stroke="#a76f36"/>
-    <path d="m18 27 5-4 7 4-3 6-7-1Z" fill="#a45b3d"/>
-    <path d="m37 27 5-5 7 3-2 6-7 2Z" fill="#a45b3d"/>
-    <path d="m39 13 15-8m-12 12L58 9" fill="none"/>
-  `,
+const seeds = [
+  ["牛肉麵",130,"中式",["午餐","晚餐"],"湯麵 飽足"],
+  ["咖哩飯",140,"日式",["午餐","晚餐"],"米飯 濃郁"],
+  ["義大利麵",180,"西式",["午餐","晚餐"],"麵類 番茄"],
+  ["水餃",90,"中式",["午餐","晚餐"],"麵食 飽足"],
+  ["雞肉沙拉",120,"輕食",["午餐","晚餐"],"清淡 蔬菜"],
+  ["漢堡",150,"西式",["午餐","晚餐"],"肉類 飽足"],
+  ["壽司",160,"日式",["午餐","晚餐"],"米飯 清爽"],
+  ["三明治",65,"輕食",["早餐","午餐"],"清爽 方便"],
+  ["蛋餅",45,"中式",["早餐"],"早餐 蛋"],
+  ["飯糰",55,"日式",["早餐","午餐"],"米飯 方便"]
+];
 
-  curry: `
-    <ellipse cx="32" cy="43" rx="27" ry="13" fill="#a9c6b1"/>
-    <ellipse cx="32" cy="38" rx="27" ry="14" fill="#f9e9be"/>
-    <path d="M29 26c14-6 27 2 27 12 0 9-13 14-28 12
-      -5-2-8-7-7-12Z" fill="#ca8145"/>
-    <path d="M8 37c0-9 8-16 19-16 10 0 16 5 18 13
-      -4 2-11 3-15 7-7 7-17 6-22-4Z" fill="#fff5d8"/>
-    <path d="m15 31 3-2m3 7 3-2m6-7 3 2" fill="none" stroke="#ad9870"/>
-    <path d="m38 30 5-2 4 4-3 4-5-1Zm7 10 5-2 3 4-5 3Z" fill="#e9aa59"/>
-  `,
-
-  pasta: `
-    <ellipse cx="32" cy="43" rx="28" ry="13" fill="#aac6b3"/>
-    <ellipse cx="32" cy="38" rx="28" ry="15" fill="#f8ebc9"/>
-    <path d="M12 38c5-13 15-16 23-13 10-4 18 4 18 14
-      -8 8-31 12-41-1Z" fill="#e8a44c"/>
-    <path d="M17 37c4-7 7-8 12-8 11 0 12 11 19 8
-      m-28 4c8-10 13-12 22-8m-17 12c5-8 15-10 22-5"
-      fill="none" stroke="#a76532"/>
-    <circle cx="35" cy="27" r="4" fill="#d65d42"/>
-    <path d="M35 23c1-5 6-7 10-6-1 5-5 8-10 6Z" fill="#6d9661"/>
-  `,
-
-  dumplings: `
-    <path d="M5 43c10-4 42-5 54 0-4 9-13 13-27 13S9 52 5 43Z"
-      fill="#d99162"/>
-    <ellipse cx="32" cy="42" rx="27" ry="10" fill="#f4d599"/>
-    <path d="M8 37c2-8 8-14 17-13 8 2 11 9 11 15
-      -9 6-21 5-28-2Z" fill="#f6e5bd"/>
-    <path d="m14 32 4 4m1-9 4 6m2-7 3 7" fill="none" stroke="#ad885c"/>
-    <path d="M28 39c2-11 9-18 18-17 7 1 12 7 14 16
-      -9 7-24 7-32 1Z" fill="#fff0cc"/>
-    <path d="m35 32 4 4m1-10 4 7m2-8 3 7" fill="none" stroke="#ad885c"/>
-  `,
-
-  salad: `
-    <path d="M7 35h50c-2 14-11 22-25 22S9 49 7 35Z" fill="#88a897"/>
-    <path d="M8 36c-3-6 1-12 8-12-1-6 6-9 12-6
-      4-8 13-6 16 0 7-2 14 3 12 9 6 3 5 9 0 12
-      -15 6-33 6-48-3Z" fill="#a8c575"/>
-    <path d="m13 31 9-4 4 8-9 4Zm20-9 9 3-2 9-9-2Z" fill="#6f9a58"/>
-    <circle cx="24" cy="24" r="4" fill="#df6c4c"/>
-    <circle cx="45" cy="33" r="5" fill="#df6c4c"/>
-    <path d="m25 36 9-5 5 7-9 3Z" fill="#f1d297"/>
-  `,
-
-  burger: `
-    <path d="M8 28c2-12 11-19 24-19s23 7 24 19Z" fill="#e6a652"/>
-    <path d="m18 20 3-2m8-3 3 1m8 1 3 2m-13 4 3-1"
-      fill="none" stroke="#fff0c3"/>
-    <path d="M8 30c5 3 8-4 13-1s7 4 12 1
-      8 3 13 0 7 1 10 0l-3 7H12Z" fill="#91ae67"/>
-    <path d="M10 36h44l-2 8H12Z" fill="#985a38"/>
-    <path d="m10 35 16 1 8 6 8-6 12-1" fill="#efbd54"/>
-    <path d="M11 45h42c0 7-5 10-11 10H22c-7 0-11-4-11-10Z"
-      fill="#e7a456"/>
-  `,
-
-  sushi: `
-    <path d="M7 28c0-6 8-11 18-11s18 5 18 11v16
-      c0 7-8 11-18 11S7 50 7 44Z" fill="#466f54"/>
-    <ellipse cx="25" cy="28" rx="18" ry="11" fill="#f9e9c9"/>
-    <path d="m17 25 8-4 9 5-6 6-9-1Z" fill="#e78b64"/>
-    <path d="M34 42c0-5 6-9 13-9s13 4 13 9v7
-      c0 5-6 9-13 9s-13-4-13-9Z" fill="#f5dfb6"/>
-    <path d="M34 41c0-6 7-10 14-10 7 0 12 5 12 10
-      -6 6-20 6-26 0Z" fill="#e88662"/>
-    <path d="m40 37 9 8m-4-12 10 8" fill="none" stroke="#f8bc96"/>
-  `,
-
-  sandwich: `
-    <path d="m6 38 25-22 28 25-29 14Z" fill="#d89751"/>
-    <path d="m6 34 24-21 29 24-29 14Z" fill="#8eaf68"/>
-    <path d="m7 30 23-20 29 23-29 14Z" fill="#e39170"/>
-    <path d="m6 25 24-19 29 23-29 15Z" fill="#f2c888"/>
-    <path d="m12 25 18-14 22 18-23 11Z" fill="#fae6b4"/>
-    <path d="m22 25 3-3m5 8 3-3m2-8 3 3" fill="none" stroke="#c49c66"/>
-  `,
-
-  bowl: `
-    <path d="M7 34h50c-2 15-12 23-25 23S9 49 7 34Z" fill="#d88a62"/>
-    <ellipse cx="32" cy="34" rx="25" ry="10" fill="#f3d593"/>
-    <path d="M18 31c5-5 10 5 15 0s8 3 14 0"
-      fill="none" stroke="#a77745"/>
-    <path d="M20 21c-4-5 4-7 0-12m12 12c-4-5 4-8 0-14
-      m12 14c-4-5 4-7 0-12" fill="none" stroke="#65876a"/>
-  `
-};
-
-function artKey(name) {
-  if (/義大利|意大利|通心粉|焗烤|披薩/.test(name)) return "pasta";
-  if (/麵|烏龍/.test(name)) return "noodles";
-  if (/咖哩|咖喱/.test(name)) return "curry";
-  if (/餃|鍋貼|包子|餛飩/.test(name)) return "dumplings";
-  if (/沙拉|蔬菜/.test(name)) return "salad";
-  if (/漢堡/.test(name)) return "burger";
-  if (/壽司|飯糰|生魚/.test(name)) return "sushi";
-  if (/三明治|吐司|蛋餅/.test(name)) return "sandwich";
-  return "bowl";
-}
-
-function artInner(name) {
-  return `<g stroke="#493e30" stroke-width="2.2"
-    stroke-linecap="round" stroke-linejoin="round">
-    ${art[artKey(name)]}
-  </g>`;
-}
-
-function foodArt(name) {
-  return `<svg viewBox="0 0 64 64" aria-hidden="true">
-    ${artInner(name)}
-  </svg>`;
-}
-
-function foodTile(meal) {
-  return `<span class="food-art"
-    style="background:${categoryColors[meal.category] || categoryColors["其他"]}">
-    ${foodArt(meal.name)}
-  </span>`;
-}
-
-/* 預設餐點與資料儲存 */
-
-function seedMeals() {
-  const rows = [
-    ["牛肉麵", 130, "中式", ["午餐", "晚餐"]],
-    ["咖哩飯", 140, "日式", ["午餐", "晚餐"]],
-    ["義大利麵", 180, "西式", ["午餐", "晚餐"]],
-    ["水餃", 90, "中式", ["午餐", "晚餐"]],
-    ["雞肉沙拉", 120, "輕食", ["午餐", "晚餐"]],
-    ["漢堡", 150, "西式", ["午餐", "晚餐"]],
-    ["壽司", 160, "日式", ["午餐", "晚餐"]],
-    ["三明治", 65, "輕食", ["早餐", "午餐"]],
-    ["蛋餅", 45, "中式", ["早餐"]],
-    ["飯糰", 55, "日式", ["早餐", "午餐"]]
-  ];
-
-  return rows.map(([name, price, category, times], i) => ({
-    id: "seed-" + i,
-    name,
-    price,
-    category,
-    periods: times,
-    favorite: false
-  }));
-}
-
-function normalizeMeal(m) {
-  if (!m || typeof m.name !== "string" || !m.name.trim()) return null;
-
-  const times = Array.isArray(m.periods)
-    ? m.periods.filter(p => periods.includes(p))
-    : [...periods];
-
+function meal(row,id,enabled=true){
   return {
-    id: typeof m.id === "string" ? m.id : uid(),
-    name: m.name.trim().slice(0, 32),
-    price: m.price != null && Number.isFinite(Number(m.price)) &&
-      Number(m.price) >= 0 ? Number(m.price) : null,
-    category: categories.includes(m.category) ? m.category : "其他",
-    periods: times.length ? [...new Set(times)] : [...periods],
-    favorite: Boolean(m.favorite)
+    id,
+    name:row[0],
+    price:row[1],
+    category:row[2],
+    periods:row[3],
+    tags:row[4],
+    favorite:false,
+    rating:null,
+    enabled,
+    kind:"food",
+    priceSource:"sample"
   };
 }
 
-function defaultData() {
+function defaults(){
   return {
-    meals: seedMeals(),
-    history: [],
-    draws: [],
-    prefs: {
-      period: "不限",
-      budget: "",
-      category: "全部",
-      favoritesOnly: false,
-      noRepeat: true,
-      theme: "light"
+    meals:seeds.map((r,i)=>meal(r,"seed-"+i)),
+    history:[],
+    draws:[],
+    prefs:{
+      period:"不限",
+      budget:"",
+      category:"全部",
+      favorite:false,
+      noRepeat:true,
+      theme:"light"
     }
   };
 }
 
-let storageAvailable = true;
+const storageKey = "meal-picker-free-v3";
+let storageOK = true;
 
-function loadData() {
-  const fallback = defaultData();
+function normalize(m){
+  return {
+    ...m,
+    id:typeof m.id==="string"?m.id:uid(),
+    name:m.name.slice(0,60),
+    price:m.price!=null &&
+      Number.isFinite(Number(m.price)) &&
+      Number(m.price)>=0
+      ? Number(m.price):null,
+    rating:m.rating!=null &&
+      Number(m.rating)>=1 &&
+      Number(m.rating)<=5
+      ? Number(m.rating):null,
+    category:cats.includes(m.category)
+      ? m.category:"其他",
+    periods:Array.isArray(m.periods) &&
+      m.periods.some(x=>periods.includes(x))
+      ? m.periods.filter(x=>periods.includes(x))
+      : [...periods],
+    tags:typeof m.tags==="string"?m.tags:"",
+    favorite:!!m.favorite,
+    enabled:m.enabled!==false,
+    kind:m.kind==="place"?"place":"food",
+    priceSource:m.priceSource||"user"
+  };
+}
 
-  try {
-    const raw = localStorage.getItem(storageKey);
+function load(){
+  const d=defaults();
 
-    if (!raw) {
-      // 保留舊版使用者自行建立的餐點。
-      const oldRaw = localStorage.getItem("meal-picker-data-v1");
+  try{
+    const raw=localStorage.getItem(storageKey);
 
-      if (oldRaw) {
-        const old = JSON.parse(oldRaw);
+    if(raw){
+      const s=JSON.parse(raw);
 
-        if (Array.isArray(old.meals)) {
-          const seeds = seedMeals();
-
-          fallback.meals = old.meals.map(m => {
-            const match = seeds.find(s => s.name === m.name);
-            return normalizeMeal({
-              ...m,
-              price: match ? match.price : null,
-              periods: match ? match.periods : periods
-            });
-          }).filter(Boolean);
-        }
+      if(Array.isArray(s.meals)){
+        d.meals=s.meals.filter(
+          m=>m && typeof m.id==="string" &&
+          typeof m.name==="string"
+        ).map(normalize);
       }
 
-      return fallback;
+      if(Array.isArray(s.history)){
+        d.history=s.history.filter(
+          h=>h && typeof h.name==="string" &&
+          Number.isFinite(h.time) &&
+          !isNaN(new Date(h.time).getTime())
+        );
+      }
+
+      if(Array.isArray(s.draws)){
+        d.draws=s.draws.filter(
+          x=>typeof x==="string"
+        ).slice(0,3);
+      }
+
+      if(s.prefs){
+        d.prefs={...d.prefs,...s.prefs};
+      }
+
+      return d;
     }
 
-    const saved = JSON.parse(raw);
+    /* 讀取舊版 2.0 餐點 */
 
-    if (Array.isArray(saved.meals)) {
-      fallback.meals = saved.meals.map(normalizeMeal).filter(Boolean);
+    const old=localStorage.getItem("meal-picker-v2");
+
+    if(old){
+      const s=JSON.parse(old);
+
+      if(Array.isArray(s.meals)){
+        d.meals=s.meals.filter(
+          m=>m && typeof m.name==="string"
+        ).map(m=>normalize({
+          ...m,
+          enabled:true,
+          kind:"food",
+          priceSource:"user"
+        }));
+      }
+
+      if(Array.isArray(s.history)){
+        d.history=s.history.filter(
+          h=>h && typeof h.name==="string" &&
+          Number.isFinite(h.time) &&
+          !isNaN(new Date(h.time).getTime())
+        );
+      }
+
+      if(s.prefs){
+        d.prefs={
+          ...d.prefs,
+          ...s.prefs,
+          favorite:!!s.prefs.favoritesOnly ||
+            !!s.prefs.favorite
+        };
+      }
     }
 
-    if (Array.isArray(saved.history)) {
-      fallback.history = saved.history.filter(h =>
-        h &&
-        typeof h.name === "string" &&
-        categories.includes(h.category) &&
-        Number.isFinite(h.time) &&
-        !Number.isNaN(new Date(h.time).getTime())
-      );
-    }
-
-    if (Array.isArray(saved.draws)) {
-      fallback.draws = saved.draws.filter(id =>
-        typeof id === "string"
-      ).slice(0, 3);
-    }
-
-    const p = saved.prefs || {};
-
-    fallback.prefs = {
-      period: ["不限", ...periods].includes(p.period) ? p.period : "不限",
-      budget: p.budget !== "" && p.budget != null &&
-        Number.isFinite(Number(p.budget)) && Number(p.budget) >= 0
-        ? String(p.budget) : "",
-      category: ["全部", ...categories].includes(p.category)
-        ? p.category : "全部",
-      favoritesOnly: Boolean(p.favoritesOnly),
-      noRepeat: p.noRepeat !== false,
-      theme: p.theme === "dark" ? "dark" : "light"
-    };
-
-  } catch (error) {
-    storageAvailable = false;
+  }catch(e){
+    storageOK=false;
   }
 
-  return fallback;
+  return d;
 }
 
-let data = loadData();
+let data=load();
 
-function saveData() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(data));
-    storageAvailable = true;
-  } catch (error) {
-    storageAvailable = false;
+if(!["不限",...periods].includes(data.prefs.period)){
+  data.prefs.period="不限";
+}
+
+if(!["全部",...cats].includes(data.prefs.category)){
+  data.prefs.category="全部";
+}
+
+if(
+  data.prefs.budget!=="" &&
+  (
+    !Number.isFinite(Number(data.prefs.budget)) ||
+    Number(data.prefs.budget)<0
+  )
+){
+  data.prefs.budget="";
+}
+
+data.prefs.budget=String(data.prefs.budget??"");
+
+function save(){
+  try{
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(data)
+    );
+
+    storageOK=true;
+
+  }catch(e){
+    storageOK=false;
   }
 
-  $("storageNote").textContent = storageAvailable
+  $("storageNote").textContent=storageOK
     ? "資料儲存在此瀏覽器"
     : "瀏覽器無法儲存，關閉後資料可能消失";
 }
 
-let currentView = "picker";
-let spinning = false;
-let rotation = 0;
-let wheelSignature = "";
-let picked = null;
-let confirmed = false;
-let editingId = null;
 let toastTimer;
-let confettiTimer;
 
-function toast(message) {
-  $("toast").textContent = message;
-  $("toast").hidden = false;
+function toast(s){
+  $("toast").textContent=s;
+  $("toast").hidden=false;
 
   clearTimeout(toastTimer);
 
-  toastTimer = setTimeout(() => {
-    $("toast").hidden = true;
-  }, 2400);
+  toastTimer=setTimeout(()=>{
+    $("toast").hidden=true;
+  },2400);
 }
 
 /* 深色模式 */
 
-function applyTheme() {
-  const dark = data.prefs.theme === "dark";
+function theme(){
+  const dark=data.prefs.theme==="dark";
 
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.documentElement.dataset.theme=
+    dark?"dark":"light";
 
-  $("themeBtn").innerHTML = icon(dark ? "sun" : "moon");
-  $("themeBtn").setAttribute(
+  $("theme").textContent=dark?"☀":"☾";
+
+  $("theme").setAttribute(
     "aria-label",
-    dark ? "切換淺色模式" : "切換深色模式"
+    dark?"切換淺色模式":"切換深色模式"
   );
 }
 
-$("themeBtn").addEventListener("click", () => {
-  data.prefs.theme = data.prefs.theme === "dark" ? "light" : "dark";
-  applyTheme();
-  saveData();
+$("theme").onclick=()=>{
+  data.prefs.theme=
+    data.prefs.theme==="dark"?"light":"dark";
+
+  theme();
+  save();
+};
+
+/* 頁面導覽 */
+
+let view="wheel";
+
+const titles={
+  wheel:'今天<span class="accent">吃什麼</span>？',
+  assistant:'美食<span class="accent">助手</span>',
+  meals:'我的<span class="accent">餐點</span>',
+  history:'用餐<span class="accent">紀錄</span>'
+};
+
+const subtitles={
+  wheel:"找美食、選餐點，把下一餐交給食刻選。",
+  assistant:"依預算與口味尋找餐食和附近店家。",
+  meals:"管理你想放進轉盤的餐點。",
+  history:"回顧已確認的選餐結果。"
+};
+
+function show(v){
+  if(!titles[v])return;
+
+  view=v;
+
+  ["wheel","assistant","meals","history"].forEach(x=>{
+    $(x+"View").hidden=x!==v;
+  });
+
+  $("title").innerHTML=titles[v];
+  $("subtitle").textContent=subtitles[v];
+
+  document.querySelectorAll("nav [data-view]")
+    .forEach(b=>{
+      b.classList.toggle(
+        "active",
+        b.dataset.view===v
+      );
+
+      if(b.dataset.view===v){
+        b.setAttribute("aria-current","page");
+      }else{
+        b.removeAttribute("aria-current");
+      }
+    });
+
+  if(v==="meals")renderList();
+  if(v==="history")renderHistory();
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-view]");
+
+  if(b)show(b.dataset.view);
 });
 
-/* 篩選餐點 */
+$("home").onclick=()=>show("wheel");
 
-function matchingMeals() {
-  const p = data.prefs;
+$("date").textContent=new Intl.DateTimeFormat(
+  "zh-TW",
+  {
+    month:"long",
+    day:"numeric",
+    weekday:"short"
+  }
+).format(new Date());
 
-  return data.meals.filter(meal => {
-    if (p.period !== "不限" && !meal.periods.includes(p.period)) {
-      return false;
-    }
+/* 餐點圖示 */
 
-    if (p.category !== "全部" && meal.category !== p.category) {
-      return false;
-    }
+function tile(m){
+  let glyph="🍚";
 
-    if (p.favoritesOnly && !meal.favorite) {
-      return false;
-    }
-
-    if (p.budget !== "" &&
-        (meal.price === null || meal.price > Number(p.budget))) {
-      return false;
-    }
-
-    return true;
-  });
-}
-
-function candidates() {
-  const matches = matchingMeals();
-
-  if (!data.prefs.noRepeat) return matches;
-
-  return matches.filter(meal => !data.draws.includes(meal.id));
-}
-
-function renderPeriods() {
-  $("periods").innerHTML = ["不限", ...periods].map(p => `
-    <button class="period-btn" data-period="${p}"
-      aria-pressed="${data.prefs.period === p}">
-      ${p}
-    </button>
-  `).join("");
-}
-
-function syncSettings() {
-  $("budget").value = data.prefs.budget;
-  $("category").value = data.prefs.category;
-  $("favoritesOnly").checked = data.prefs.favoritesOnly;
-  $("noRepeat").checked = data.prefs.noRepeat;
-
-  renderPeriods();
-}
-
-function updateAvailability() {
-  const pool = candidates();
-
-  $("poolCount").textContent = pool.length + " 道可抽";
-  $("spinBtn").disabled = spinning || !pool.length;
-  $("settingsFieldset").disabled = spinning;
-
-  $("periods").querySelectorAll("button").forEach(button => {
-    button.disabled = spinning;
-  });
-
-  $("spinText").textContent = spinning
-    ? "抽選中…"
-    : picked ? "再抽一次" : "開始抽選";
-
-  if (spinning) {
-    $("spinHint").textContent = "轉盤轉動中，請稍候。";
-  } else if (!pool.length) {
-    $("spinHint").textContent = matchingMeals().length
-      ? "最近的餐點已被排除，可關閉避免重複。"
-      : "沒有符合條件的餐點，請調整選餐條件。";
-  } else {
-    $("spinHint").textContent =
-      "目前有 " + pool.length + " 道餐點可以抽選";
+  if(/麵|烏龍|拉麵/.test(m.name)){
+    glyph="🍜";
+  }else if(/餃|鍋貼|包子/.test(m.name)){
+    glyph="🥟";
+  }else if(/沙拉|蔬菜/.test(m.name)){
+    glyph="🥗";
+  }else if(/漢堡/.test(m.name)){
+    glyph="🍔";
+  }else if(/壽司|飯糰/.test(m.name)){
+    glyph="🍣";
+  }else if(/三明治|吐司|蛋餅/.test(m.name)){
+    glyph="🥪";
+  }else if(/咖哩/.test(m.name)){
+    glyph="🍛";
+  }else if(m.kind==="place"){
+    glyph="🍽";
   }
 
-  const reroll = $("rerollBtn");
-  if (reroll) reroll.disabled = spinning || !pool.length;
+  return '<span class="tile" aria-hidden="true">'
+    +glyph+'</span>';
 }
 
-function settingsChanged() {
-  if (spinning) return;
+function price(m){
+  if(m.price==null)return "價格待確認";
 
-  picked = null;
-  confirmed = false;
-
-  saveData();
-  renderPeriods();
-  drawWheel(candidates());
-  renderResult();
-  updateAvailability();
+  return m.price+" 元"+
+    (m.priceSource==="sample"?"（範例估價）":"");
 }
 
-$("periods").addEventListener("click", event => {
-  const button = event.target.closest("[data-period]");
-  if (!button || spinning) return;
+function meta(m){
+  return esc(m.category)+" · "+esc(price(m));
+}
 
-  data.prefs.period = button.dataset.period;
-  settingsChanged();
-});
+function options(el,values){
+  el.innerHTML=values.map(v=>
+    '<option>'+esc(v)+'</option>'
+  ).join("");
+}
 
-$("budget").addEventListener("input", () => {
-  const value = $("budget").value;
-  data.prefs.budget = value === "" ? "" : String(Math.max(0, Number(value) || 0));
-  settingsChanged();
-});
+options($("wheelCat"),["全部",...cats]);
+options($("editCat"),cats);
 
-$("category").addEventListener("change", () => {
-  data.prefs.category = $("category").value;
-  settingsChanged();
-});
+/* 轉盤 */
 
-$("favoritesOnly").addEventListener("change", () => {
-  data.prefs.favoritesOnly = $("favoritesOnly").checked;
-  settingsChanged();
-});
+let spinning=false;
+let rotation=0;
+let signature="";
+let picked=null;
+let confirmed=false;
 
-$("noRepeat").addEventListener("change", () => {
-  data.prefs.noRepeat = $("noRepeat").checked;
-  settingsChanged();
-});
+function wheelPool(){
+  const p=data.prefs;
 
-/* SVG 轉盤 */
+  return data.meals.filter(m=>
+    m.enabled &&
+    (p.period==="不限" ||
+      m.periods.includes(p.period)) &&
+    (p.category==="全部" ||
+      m.category===p.category) &&
+    (
+      p.budget==="" ||
+      (
+        m.price!=null &&
+        m.price<=Number(p.budget)
+      )
+    ) &&
+    (!p.favorite || m.favorite) &&
+    (!p.noRepeat || !data.draws.includes(m.id))
+  );
+}
 
-function polar(radius, angle) {
-  const a = angle * Math.PI / 180;
+function polar(r,a){
+  const t=a*Math.PI/180;
 
   return [
-    200 + radius * Math.cos(a),
-    200 + radius * Math.sin(a)
-  ];
+    200+r*Math.cos(t),
+    200+r*Math.sin(t)
+  ].map(v=>v.toFixed(3)).join(" ");
 }
 
-function point(p) {
-  return p[0].toFixed(3) + " " + p[1].toFixed(3);
-}
+function draw(pool){
+  const n=pool.length;
+  const step=n?360/n:360;
+  const r=$("rotor");
 
-function drawWheel(pool) {
-  const rotor = $("wheelRotor");
-  const n = pool.length;
-  const step = n ? 360 / n : 360;
+  r.classList.remove("turning");
+  r.style.transform="rotate(0deg)";
 
-  rotor.classList.remove("turning");
-  rotor.style.transform = "rotate(0deg)";
+  rotation=0;
+  signature=pool.map(m=>m.id).join("|");
 
-  rotation = 0;
-  wheelSignature = pool.map(m => m.id).join("|");
-
-  let svg = `
-    <svg viewBox="0 0 400 400"
-      xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  let s=`
+    <svg viewBox="0 0 400 400" aria-hidden="true">
       <circle cx="200" cy="200" r="188" fill="#473e31"/>
-      <circle cx="200" cy="200" r="184"
-        fill="#e0b266" stroke="#473e31" stroke-width="2"/>
+      <circle cx="200" cy="200" r="184" fill="#e0b266"/>
       <circle cx="200" cy="200" r="173"
-        fill="#ead7a7" stroke="#473e31" stroke-width="2"/>
+        fill="#e5d8b9" stroke="#473e31" stroke-width="2"/>
   `;
 
-  if (n === 1) {
-    svg += `
+  if(n===1){
+    s+=`
       <circle cx="200" cy="200" r="170"
-        fill="${wheelColors[0]}" stroke="#473e31" stroke-width="2"/>
+        fill="${colors[0]}"/>
     `;
-  } else if (n > 1) {
-    for (let i = 0; i < n; i++) {
-      const start = -90 + i * step;
-      const end = start + step;
+  }
 
-      svg += `
+  for(let i=0;i<n;i++){
+
+    if(n>1){
+      s+=`
         <path d="M200 200
-          L${point(polar(170, start))}
-          A170 170 0 ${step > 180 ? 1 : 0} 1
-          ${point(polar(170, end))} Z"
-          fill="${wheelColors[i % wheelColors.length]}"
+          L${polar(170,-90+i*step)}
+          A170 170 0 ${step>180?1:0} 1
+          ${polar(170,-90+(i+1)*step)} Z"
+          fill="${colors[i%colors.length]}"
           stroke="#5b4935" stroke-width="1.6"/>
       `;
     }
-  } else {
-    svg += `
-      <circle cx="200" cy="200" r="170" fill="#e5deca"/>
-      <text x="200" y="105" text-anchor="middle"
-        font-size="17" font-weight="700" fill="#615d50">
-        沒有符合的餐點
-      </text>
-    `;
-  }
 
-  for (let i = 0; i < n; i++) {
-    const meal = pool[i];
-    const phi = (i + .5) * step;
-    const flip = phi > 90 && phi < 270;
-    const scale = Math.min(1, 8 / n);
+    const a=(i+.5)*step;
+    const flip=a>90&&a<270;
+    const scale=Math.min(1,8/n);
 
-    const chars = Array.from(meal.name);
-    const name = chars.slice(0, 6).join("") +
-      (chars.length > 6 ? "…" : "");
+    const chars=Array.from(pool[i].name);
 
-    svg += `
+    const name=chars.slice(0,5).join("")+
+      (chars.length>5?"…":"");
+
+    const glyph=(tile(pool[i]).match(
+      />([^<]+)<\/span>/
+    )||["","🍽"])[1];
+
+    s+=`
       <g transform="translate(200 200)
-        rotate(${phi}) translate(0 -121)
-        rotate(${flip ? 180 : 0}) scale(${scale})">
-        <svg x="-23" y="-35" width="46" height="46"
-          viewBox="0 0 64 64">
-          ${artInner(meal.name)}
-        </svg>
-        <text x="0" y="25" text-anchor="middle"
-          font-size="14" font-weight="800"
-          font-family="Microsoft JhengHei, PingFang TC, sans-serif"
+        rotate(${a}) translate(0 -120)
+        rotate(${flip?180:0}) scale(${scale})">
+
+        <text y="-5" text-anchor="middle"
+          font-size="32">${glyph}</text>
+
+        <text y="22" font-size="14"
+          font-weight="800"
+          text-anchor="middle"
           fill="#302c21">${esc(name)}</text>
       </g>
     `;
   }
 
-  for (let i = 0; i < 32; i++) {
-    const [x, y] = polar(179, i * 360 / 32 - 90);
+  if(!n){
+    s+=`
+      <text x="200" y="105" text-anchor="middle"
+        font-size="17" fill="#615d50">
+        沒有符合的餐點
+      </text>
+    `;
+  }
 
-    svg += `
-      <circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}"
+  for(let i=0;i<32;i++){
+    const a=i*360/32*Math.PI/180;
+
+    s+=`
+      <circle
+        cx="${(200+179*Math.cos(a)).toFixed(2)}"
+        cy="${(200+179*Math.sin(a)).toFixed(2)}"
         r="1.9" fill="#684c2c"/>
     `;
   }
 
-  svg += `
-    <circle cx="200" cy="200" r="40"
-      fill="#e0b266" stroke="#473e31" stroke-width="3"/>
-    <circle cx="200" cy="200" r="33"
-      fill="#fff3d3" stroke="#473e31" stroke-width="2"/>
-    <g stroke="#48664d" stroke-width="3.7"
-      stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <path d="M186 183v9c0 4 8 4 8 0v-9m-4 0v33"/>
-      <ellipse cx="208" cy="189" rx="4.7" ry="7"/>
-      <path d="M208 196v20"/>
-    </g>
+  s+=`
+      <circle cx="200" cy="200" r="40"
+        fill="#e0b266" stroke="#473e31" stroke-width="3"/>
+      <circle cx="200" cy="200" r="33"
+        fill="#fff3d3" stroke="#473e31" stroke-width="2"/>
+      <text x="200" y="211" text-anchor="middle"
+        font-size="30">🍴</text>
     </svg>
   `;
 
-  rotor.innerHTML = svg;
-  rotor.setAttribute("aria-label", `餐點轉盤，共 ${n} 道候選餐點`);
+  r.innerHTML=s;
+
+  r.setAttribute(
+    "aria-label",
+    "餐點轉盤，共 "+n+" 道"
+  );
 }
 
-/* 抽選結果 */
+function updateWheel(){
+  const n=wheelPool().length;
 
-function priceText(price) {
-  return price === null ? "未定價" : price + " 元";
+  $("count").textContent=n+" 道可抽";
+  $("spin").disabled=spinning||!n;
+  $("wheelFields").disabled=spinning;
+
+  $("spin").textContent=spinning
+    ? "抽選中…"
+    : picked?"⤨ 再抽一次":"⤨ 開始抽選";
+
+  $("spinHint").textContent=spinning
+    ? "轉盤轉動中…"
+    : n
+      ? "目前有 "+n+" 道餐點可抽選"
+      : "沒有符合的餐點，請調整條件或關閉避免重複。";
 }
 
-function renderResult() {
-  const content = $("resultContent");
-
-  if (!picked) {
-    content.innerHTML = `
-      <div class="result-empty">
-        <strong>準備好選餐了嗎？</strong>
-        按下開始抽選，這裡就會顯示今天的餐點。
-      </div>
-    `;
-    return;
-  }
-
-  content.innerHTML = `
-    <div class="result-meal">
-      ${foodTile(picked)}
-      <div>
-        <div class="result-name">${esc(picked.name)}</div>
-        <div class="result-meta">
-          ${esc(picked.category)} · ${priceText(picked.price)}
+function result(){
+  $("wheelResult").innerHTML=picked
+    ? `
+      <div class="foodline">
+        ${tile(picked)}
+        <div>
+          <div class="result-name">${esc(picked.name)}</div>
+          <div class="meta">${meta(picked)}</div>
         </div>
       </div>
-    </div>
-
-    <div class="result-actions">
-      <button class="btn btn-primary" id="confirmMeal"
-        ${confirmed ? "disabled" : ""}>
-        ${icon("check")}
-        ${confirmed ? "已記錄" : "就吃這個"}
+      <button class="btn primary" id="confirmPick"
+        ${confirmed?"disabled":""}>
+        ${confirmed?"已記錄":"✓ 就吃這個"}
       </button>
+    `
+    : `
+      <p class="muted">
+        抽中後可以確認這一餐，加入用餐紀錄。
+      </p>
+    `;
 
-      <button class="btn" id="rerollBtn"
-        ${!candidates().length ? "disabled" : ""}>
-        ${icon("shuffle")} 再抽一次
-      </button>
-    </div>
-  `;
-
-  $("confirmMeal").addEventListener("click", confirmMeal);
-  $("rerollBtn").addEventListener("click", spin);
+  if($("confirmPick")){
+    $("confirmPick").onclick=confirmPick;
+  }
 }
 
-function showConfetti() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-
-  const layer = $("confetti");
-  const colors = ["#cf4d33", "#e9b44d", "#7da47c", "#ef9d7f", "#8db9a8"];
-
-  layer.replaceChildren();
-
-  for (let i = 0; i < 65; i++) {
-    const piece = document.createElement("span");
-    piece.className = "confetti-piece";
-    piece.style.left = Math.random() * 100 + "%";
-    piece.style.background = colors[i % colors.length];
-    piece.style.animationDelay = Math.random() * .6 + "s";
-    piece.style.width = 6 + Math.random() * 7 + "px";
-    piece.style.height = 8 + Math.random() * 10 + "px";
-    layer.append(piece);
-  }
-
-  clearTimeout(confettiTimer);
-  confettiTimer = setTimeout(() => layer.replaceChildren(), 3000);
+function renderPeriods(){
+  $("periods").innerHTML=
+    ["不限",...periods].map(p=>`
+      <button class="btn ${p===data.prefs.period?"active":""}"
+        data-period="${p}"
+        aria-pressed="${p===data.prefs.period}">
+        ${p}
+      </button>
+    `).join("");
 }
 
-function spin() {
-  if (spinning) return;
+function sync(){
+  $("wheelBudget").value=data.prefs.budget;
+  $("wheelCat").value=data.prefs.category;
+  $("favOnly").checked=!!data.prefs.favorite;
+  $("noRepeat").checked=!!data.prefs.noRepeat;
 
-  const pool = candidates();
-  if (!pool.length) return;
+  renderPeriods();
+}
 
-  const signature = pool.map(m => m.id).join("|");
+function refresh(){
+  if(spinning)return;
 
-  if (signature !== wheelSignature) {
-    drawWheel(pool);
+  picked=null;
+  confirmed=false;
+
+  draw(wheelPool());
+  result();
+  updateWheel();
+  save();
+}
+
+$("periods").onclick=e=>{
+  const b=e.target.closest("[data-period]");
+
+  if(b&&!spinning){
+    data.prefs.period=b.dataset.period;
+    renderPeriods();
+    refresh();
+  }
+};
+
+$("wheelBudget").oninput=()=>{
+  const v=$("wheelBudget").value;
+
+  data.prefs.budget=v===""?"":String(
+    Math.max(0,Number(v)||0)
+  );
+
+  refresh();
+};
+
+$("wheelCat").onchange=()=>{
+  data.prefs.category=$("wheelCat").value;
+  refresh();
+};
+
+$("favOnly").onchange=()=>{
+  data.prefs.favorite=$("favOnly").checked;
+  refresh();
+};
+
+$("noRepeat").onchange=()=>{
+  data.prefs.noRepeat=$("noRepeat").checked;
+  refresh();
+};
+
+function spin(){
+  const pool=wheelPool();
+
+  if(spinning||!pool.length)return;
+
+  if(pool.map(m=>m.id).join("|")!==signature){
+    draw(pool);
   }
 
-  const index = Math.floor(Math.random() * pool.length);
-  const chosen = { ...pool[index] };
+  const i=Math.floor(Math.random()*pool.length);
+  const chosen={...pool[i]};
 
-  const step = 360 / pool.length;
-  const desired = (360 - ((index + .5) * step) % 360) % 360;
-  const current = ((rotation % 360) + 360) % 360;
-  const delta = (desired - current + 360) % 360;
+  const desired=(
+    360-((i+.5)*360/pool.length)%360
+  )%360;
 
-  rotation += 360 * 5 + delta;
+  const current=((rotation%360)+360)%360;
 
-  spinning = true;
-  picked = null;
-  confirmed = false;
+  rotation+=1800+(desired-current+360)%360;
 
-  $("resultContent").innerHTML = `
-    <div class="result-empty">
-      <strong>轉盤抽選中…</strong>
-      美味的答案即將揭曉。
-    </div>
-  `;
+  spinning=true;
+  picked=null;
+  confirmed=false;
 
-  updateAvailability();
+  result();
+  updateWheel();
 
-  const rotor = $("wheelRotor");
-  const reduced = window.matchMedia(
+  const r=$("rotor");
+  const reduced=matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
-  rotor.classList.remove("turning");
-  void rotor.offsetWidth;
+  r.classList.remove("turning");
+  void r.offsetWidth;
 
-  if (!reduced) rotor.classList.add("turning");
+  if(!reduced){
+    r.classList.add("turning");
+  }
 
-  rotor.style.transform = "rotate(" + rotation + "deg)";
+  r.style.transform="rotate("+rotation+"deg)";
 
-  setTimeout(() => {
-    spinning = false;
-    picked = chosen;
+  setTimeout(()=>{
+    spinning=false;
+    picked=chosen;
 
-    // 抽過的餐點會暫時排除，與正式用餐紀錄分開保存。
-    data.draws = [
+    data.draws=[
       chosen.id,
-      ...data.draws.filter(id => id !== chosen.id)
-    ].slice(0, 3);
+      ...data.draws.filter(x=>x!==chosen.id)
+    ].slice(0,3);
 
-    saveData();
-    renderResult();
-    updateAvailability();
+    save();
+    result();
+    updateWheel();
 
-    if (currentView === "picker") showConfetti();
-
-  }, reduced ? 100 : 3900);
+  },reduced?100:3900);
 }
 
-function confirmMeal() {
-  if (!picked || confirmed || spinning) return;
+$("spin").onclick=spin;
+
+/* 確認用餐 */
+
+function confirmPick(){
+  if(!picked||confirmed||spinning)return;
 
   data.history.unshift({
-    id: uid(),
-    mealId: picked.id,
-    name: picked.name,
-    price: picked.price,
-    category: picked.category,
-    period: data.prefs.period === "不限"
-      ? "未指定"
-      : data.prefs.period,
-    time: Date.now()
+    ...picked,
+    time:Date.now(),
+    period:data.prefs.period
   });
 
-  confirmed = true;
+  confirmed=true;
 
-  saveData();
-  renderResult();
+  save();
+  result();
   renderHistory();
 
-  toast("已記錄這一餐，享用美食吧！");
+  toast("已記錄這一餐");
 }
-
-$("spinBtn").addEventListener("click", spin);
-
-/* 餐點清單 */
-
-function renderMealList() {
-  const query = $("mealSearch").value.trim().toLowerCase();
-
-  const list = data.meals.filter(meal => {
-    const text = [
-      meal.name,
-      meal.category,
-      ...meal.periods
-    ].join(" ").toLowerCase();
-
-    return text.includes(query);
-  });
-
-  $("mealCount").textContent =
-    `顯示 ${list.length} 道，共 ${data.meals.length} 道餐點`;
-
-  if (!list.length) {
-    $("mealList").innerHTML = `
-      <div class="empty">
-        ${query ? "找不到符合搜尋的餐點。" : "還沒有餐點，請新增一道吧。"}
-      </div>
-    `;
-    return;
-  }
-
-  $("mealList").innerHTML = list.map(meal => `
-    <article class="meal-item">
-      ${foodTile(meal)}
-
-      <div class="meal-info">
-        <div class="meal-name">${esc(meal.name)}</div>
-        <div class="meal-meta">
-          ${esc(meal.category)} · ${priceText(meal.price)}<br>
-          ${meal.periods.map(esc).join("、")}
-        </div>
-      </div>
-
-      <div class="row-actions">
-        <button class="icon-btn favorite ${meal.favorite ? "active" : ""}"
-          data-action="favorite" data-id="${esc(meal.id)}"
-          aria-label="${meal.favorite ? "取消最愛" : "加入最愛"} ${esc(meal.name)}"
-          aria-pressed="${meal.favorite}">
-          ${icon("heart")}
-        </button>
-
-        <button class="icon-btn"
-          data-action="edit" data-id="${esc(meal.id)}"
-          aria-label="編輯 ${esc(meal.name)}">
-          ${icon("edit")}
-        </button>
-      </div>
-    </article>
-  `).join("");
-}
-
-$("mealSearch").addEventListener("input", renderMealList);
-
-$("mealList").addEventListener("click", event => {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
-
-  if (spinning) {
-    toast("請等抽選完成後再修改餐點");
-    return;
-  }
-
-  const meal = data.meals.find(m => m.id === button.dataset.id);
-  if (!meal) return;
-
-  if (button.dataset.action === "favorite") {
-    meal.favorite = !meal.favorite;
-    saveData();
-    renderMealList();
-    settingsChanged();
-    toast(meal.favorite ? "已加入最愛" : "已取消最愛");
-  }
-
-  if (button.dataset.action === "edit") {
-    openEditor(meal.id);
-  }
-});
-
-/* 新增與編輯 */
-
-function openEditor(id = null) {
-  if (spinning) {
-    toast("請等抽選完成後再修改餐點");
-    return;
-  }
-
-  const meal = data.meals.find(m => m.id === id);
-  editingId = meal ? meal.id : null;
-
-  $("dialogTitle").textContent = meal ? "編輯餐點" : "新增餐點";
-  $("foodName").value = meal ? meal.name : "";
-  $("foodPrice").value = meal && meal.price !== null ? meal.price : "";
-  $("foodCategory").value = meal ? meal.category : "中式";
-  $("foodFavorite").checked = meal ? meal.favorite : false;
-  $("deleteMeal").hidden = !meal;
-  $("formError").hidden = true;
-
-  document.querySelectorAll('[name="foodPeriod"]').forEach(input => {
-    input.checked = meal ? meal.periods.includes(input.value) : true;
-  });
-
-  $("mealDialog").showModal();
-  $("foodName").focus();
-}
-
-$("addMeal").addEventListener("click", () => openEditor());
-$("closeDialog").addEventListener("click", () => $("mealDialog").close());
-$("cancelDialog").addEventListener("click", () => $("mealDialog").close());
-
-$("mealForm").addEventListener("submit", event => {
-  event.preventDefault();
-
-  if (spinning) return;
-
-  const name = $("foodName").value.trim();
-  const price = Number($("foodPrice").value);
-
-  const times = Array.from(
-    document.querySelectorAll('[name="foodPeriod"]:checked')
-  ).map(input => input.value);
-
-  let error = "";
-
-  if (!name) error = "請輸入餐點名稱。";
-
-  if ($("foodPrice").value === "" ||
-      !Number.isFinite(price) || price < 0) {
-    error = "請輸入有效的餐點價格。";
-  }
-
-  if (!times.length) error = "請至少選擇一個用餐時段。";
-
-  if (error) {
-    $("formError").textContent = error;
-    $("formError").hidden = false;
-    return;
-  }
-
-  const values = {
-    name,
-    price,
-    category: $("foodCategory").value,
-    periods: times,
-    favorite: $("foodFavorite").checked
-  };
-
-  const meal = data.meals.find(m => m.id === editingId);
-
-  if (meal) {
-    Object.assign(meal, values);
-  } else {
-    data.meals.push({ id: uid(), ...values });
-  }
-
-  $("mealDialog").close();
-
-  saveData();
-  renderMealList();
-  settingsChanged();
-
-  toast(meal ? "餐點已更新" : "餐點已新增");
-});
-
-$("deleteMeal").addEventListener("click", () => {
-  if (spinning) return;
-
-  const meal = data.meals.find(m => m.id === editingId);
-  if (!meal) return;
-
-  if (!confirm(`確定要刪除「${meal.name}」嗎？`)) return;
-
-  data.meals = data.meals.filter(m => m.id !== meal.id);
-  data.draws = data.draws.filter(id => id !== meal.id);
-
-  $("mealDialog").close();
-
-  saveData();
-  renderMealList();
-  settingsChanged();
-
-  toast("餐點已刪除");
-});
 
 /* 用餐紀錄 */
 
-function renderHistory() {
-  const list = $("historyList");
-  $("clearHistory").disabled = !data.history.length;
+function renderHistory(){
+  $("clearHistory").disabled=!data.history.length;
 
-  if (!data.history.length) {
-    list.innerHTML = `
-      <div class="empty">
-        <h3>還沒有用餐紀錄</h3>
-        <p>抽到喜歡的餐點後，按「就吃這個」即可記錄。</p>
-      </div>
-    `;
+  if(!data.history.length){
+    $("historyList").innerHTML=
+      '<p class="empty">還沒有用餐紀錄。</p>';
+
     return;
   }
 
-  const formatter = new Intl.DateTimeFormat("zh-TW", {
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit"
-  });
+  $("historyList").innerHTML=data.history.map(m=>`
+    <div class="history-row">
+      ${tile(m)}
+      <div class="grow">
+        <h3>${esc(m.name)}</h3>
+        <p class="meta">${meta(m)}</p>
+      </div>
+      <time>
+        ${esc(new Date(m.time).toLocaleString("zh-TW"))}
+      </time>
+    </div>
+  `).join("");
+}
 
-  list.innerHTML = data.history.map(entry => `
-    <article class="history-item">
-      ${foodTile(entry)}
+$("clearHistory").onclick=()=>{
+  if(
+    data.history.length &&
+    confirm("確定清除所有用餐紀錄？")
+  ){
+    data.history=[];
 
-      <div class="meal-info">
-        <div class="meal-name">${esc(entry.name)}</div>
-        <div class="meal-meta">
-          ${esc(entry.period || "未指定")} ·
-          ${esc(entry.category)} ·
-          ${priceText(entry.price ?? null)}
-        </div>
+    save();
+    renderHistory();
+    toast("紀錄已清除");
+  }
+};
+
+/* 餐點管理 */
+
+function renderList(){
+  const q=$("search").value.trim().toLowerCase();
+
+  const rows=data.meals.filter(m=>
+    [m.name,m.category,m.tags]
+      .join(" ")
+      .toLowerCase()
+      .includes(q)
+  );
+
+  $("listCount").textContent=
+    "顯示 "+rows.length+" 道，共 "+
+    data.meals.length+" 道";
+
+  if(!rows.length){
+    $("mealList").innerHTML=
+      '<p class="empty">沒有符合的餐點。</p>';
+
+    return;
+  }
+
+  $("mealList").innerHTML=rows.map(m=>`
+    <article class="item">
+
+      ${tile(m)}
+
+      <div class="grow">
+        <h3>${esc(m.name)}</h3>
+        <p class="meta">
+          ${meta(m)}<br>
+          ${esc(m.periods.join("、"))}
+          ${m.rating!=null
+            ? "<br>個人評分 "+esc(m.rating)+"/5"
+            : ""}
+        </p>
       </div>
 
-      <time datetime="${new Date(entry.time).toISOString()}">
-        ${formatter.format(new Date(entry.time))}
-      </time>
+      <div class="actions">
+
+        <button class="btn ${m.favorite?"soft":""}"
+          data-act="fav"
+          data-id="${esc(m.id)}"
+          aria-label="切換最愛">
+          ${m.favorite?"♥":"♡"}
+        </button>
+
+        <button class="btn"
+          data-act="enabled"
+          data-id="${esc(m.id)}">
+          ${m.enabled?"轉盤中":"已停用"}
+        </button>
+
+        <button class="btn"
+          data-act="edit"
+          data-id="${esc(m.id)}">
+          編輯
+        </button>
+
+      </div>
     </article>
   `).join("");
 }
 
-$("clearHistory").addEventListener("click", () => {
-  if (!data.history.length) return;
+$("search").oninput=renderList;
 
-  if (!confirm("確定要清除所有用餐紀錄嗎？")) return;
+$("mealList").onclick=e=>{
+  const b=e.target.closest("[data-act]");
 
-  data.history = [];
+  if(!b)return;
 
-  saveData();
-  renderHistory();
+  if(spinning){
+    toast("請等抽選完成");
+    return;
+  }
 
-  toast("用餐紀錄已清除");
-});
+  const m=data.meals.find(
+    x=>x.id===b.dataset.id
+  );
 
-/* 頁面切換 */
+  if(!m)return;
 
-function showView(view) {
-  currentView = view;
+  if(b.dataset.act==="edit"){
+    openEdit(m);
+    return;
+  }
 
-  $("pickerView").hidden = view !== "picker";
-  $("mealsView").hidden = view !== "meals";
-  $("historyView").hidden = view !== "history";
+  if(b.dataset.act==="fav"){
+    m.favorite=!m.favorite;
+  }
 
-  document.querySelectorAll("[data-view]").forEach(button => {
-    const active = button.dataset.view === view;
+  if(b.dataset.act==="enabled"){
+    m.enabled=!m.enabled;
+  }
 
-    button.classList.toggle("active", active);
+  save();
+  renderList();
+  refresh();
+};
 
-    if (active) {
-      button.setAttribute("aria-current", "page");
-    } else {
-      button.removeAttribute("aria-current");
+let editing=null;
+
+function openEdit(m=null){
+  if(spinning){
+    toast("請等抽選完成");
+    return;
+  }
+
+  editing=m?{...m}:null;
+
+  $("editTitle").textContent=
+    m?"編輯餐點":"新增餐點";
+
+  $("editName").value=m?m.name:"";
+
+  $("editPrice").value=
+    m&&m.price!=null?m.price:"";
+
+  $("editRating").value=
+    m&&m.rating!=null?m.rating:"";
+
+  $("editCat").value=m?m.category:"中式";
+  $("editTags").value=m?m.tags:"";
+  $("editFav").checked=m?m.favorite:false;
+
+  $("delete").hidden=!m;
+  $("editError").textContent="";
+
+  $("editPeriods").innerHTML=periods.map(p=>`
+    <label class="check">
+      <input type="checkbox"
+        name="editPeriod"
+        value="${p}"
+        ${!m||m.periods.includes(p)?"checked":""}>
+      ${p}
+    </label>
+  `).join("");
+
+  $("editor").showModal();
+  $("editName").focus();
+}
+
+$("add").onclick=()=>openEdit();
+$("closeEdit").onclick=()=>$("editor").close();
+
+$("editForm").onsubmit=e=>{
+  e.preventDefault();
+
+  if(spinning)return;
+
+  const name=$("editName").value.trim();
+  const pv=$("editPrice").value;
+  const rv=$("editRating").value;
+
+  const ts=[
+    ...document.querySelectorAll(
+      '[name="editPeriod"]:checked'
+    )
+  ].map(x=>x.value);
+
+  if(
+    !name ||
+    !ts.length ||
+    (pv!==""&&(!Number.isFinite(+pv)||+pv<0)) ||
+    (
+      rv!=="" &&
+      (
+        !Number.isFinite(+rv) ||
+        +rv<1 || +rv>5
+      )
+    )
+  ){
+    $("editError").textContent=
+      "請填寫名稱、有效價格與評分，並選擇時段。";
+
+    return;
+  }
+
+  const m={
+    ...(editing||{
+      id:uid(),
+      kind:"food",
+      enabled:true
+    }),
+
+    name,
+    price:pv===""?null:+pv,
+    rating:rv===""?null:+rv,
+    category:$("editCat").value,
+    periods:ts,
+    tags:$("editTags").value.trim(),
+    favorite:$("editFav").checked,
+    priceSource:pv===""?"unknown":"user"
+  };
+
+  const i=data.meals.findIndex(
+    x=>x.id===m.id
+  );
+
+  if(i<0){
+    data.meals.push(m);
+  }else{
+    data.meals[i]=m;
+  }
+
+  $("editor").close();
+
+  save();
+  renderList();
+  refresh();
+
+  toast("餐點已儲存");
+};
+
+$("delete").onclick=()=>{
+  if(
+    !editing ||
+    spinning ||
+    !confirm("確定刪除這道餐點？")
+  ){
+    return;
+  }
+
+  data.meals=data.meals.filter(
+    m=>m.id!==editing.id
+  );
+
+  data.draws=data.draws.filter(
+    x=>x!==editing.id
+  );
+
+  $("editor").close();
+
+  save();
+  renderList();
+  refresh();
+
+  toast("餐點已刪除");
+};
+
+/* 本機 AI 語意模型 */
+
+let worker=null;
+let aiReady=false;
+let aiLoading=false;
+let job=0;
+
+const jobs=new Map();
+
+function aiWorker(){
+  let extractor=null;
+
+  self.onmessage=async e=>{
+    const {id,op,texts}=e.data;
+
+    try{
+
+      if(op==="init"){
+
+        const {pipeline,env}=await import(
+          "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1"
+        );
+
+        env.allowLocalModels=false;
+
+        if(env.backends?.onnx?.wasm){
+          env.backends.onnx.wasm.numThreads=1;
+        }
+
+        extractor=await pipeline(
+          "feature-extraction",
+          "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+          {
+            device:"wasm",
+            dtype:"q8",
+
+            progress_callback:p=>{
+              if(
+                p.status==="progress" &&
+                Number.isFinite(p.progress)
+              ){
+                self.postMessage({
+                  progress:Math.round(p.progress)
+                });
+              }
+            }
+          }
+        );
+
+        self.postMessage({
+          id,
+          result:true
+        });
+
+      }else if(op==="embed"){
+
+        if(!extractor){
+          throw Error("model unavailable");
+        }
+
+        const vectors=[];
+
+        for(let i=0;i<texts.length;i+=8){
+
+          const out=await extractor(
+            texts.slice(i,i+8),
+            {
+              pooling:"mean",
+              normalize:true
+            }
+          );
+
+          vectors.push(...out.tolist());
+        }
+
+        self.postMessage({
+          id,
+          result:vectors
+        });
+      }
+
+    }catch(err){
+
+      self.postMessage({
+        id,
+        error:String(err.message||err)
+      });
     }
+  };
+}
+
+function aiCall(op,texts=[]){
+  return new Promise((resolve,reject)=>{
+
+    const id=++job;
+
+    jobs.set(id,{
+      resolve,
+      reject
+    });
+
+    worker.postMessage({
+      id,
+      op,
+      texts
+    });
+  });
+}
+
+function stopWorker(){
+  if(worker){
+    worker.terminate();
+  }
+
+  worker=null;
+  aiReady=false;
+
+  jobs.forEach(j=>{
+    j.reject(Error("AI unavailable"));
   });
 
-  if (view === "picker") {
-    $("pageTitle").innerHTML = '今天<span class="accent">吃什麼</span>？';
-    $("introCopy").textContent =
-      "挑個時段、設定預算，下一餐交給食刻選。";
-    updateAvailability();
-  }
+  jobs.clear();
+}
 
-  if (view === "meals") {
-    $("pageTitle").innerHTML = '我的<span class="accent">餐點</span>';
-    $("introCopy").textContent =
-      "收藏喜歡的餐點，打造自己的美食清單。";
-    renderMealList();
-  }
+$("loadAI").onclick=async()=>{
 
-  if (view === "history") {
-    $("pageTitle").innerHTML = '用餐<span class="accent">紀錄</span>';
-    $("introCopy").textContent =
-      "回顧每一次確認的選餐結果。";
-    renderHistory();
+  if(aiReady||aiLoading)return;
+
+  aiLoading=true;
+
+  $("loadAI").disabled=true;
+
+  $("aiStatus").textContent=
+    "正在下載模型，首次可能需要較長時間。";
+
+  try{
+
+    const blob=new Blob(
+      ["("+aiWorker.toString()+")()"],
+      {type:"text/javascript"}
+    );
+
+    const url=URL.createObjectURL(blob);
+
+    worker=new Worker(url);
+
+    URL.revokeObjectURL(url);
+
+    worker.onmessage=e=>{
+
+      const m=e.data;
+
+      if(m.progress!=null){
+
+        $("aiStatus").textContent=
+          "模型檔案下載中："+m.progress+"%";
+
+        return;
+      }
+
+      const j=jobs.get(m.id);
+
+      if(!j)return;
+
+      jobs.delete(m.id);
+
+      if(m.error){
+        j.reject(Error(m.error));
+      }else{
+        j.resolve(m.result);
+      }
+    };
+
+    worker.onerror=()=>{
+
+      stopWorker();
+
+      $("aiStatus").textContent=
+        "本機 AI 無法執行，仍可使用一般推薦。";
+
+      $("loadAI").disabled=false;
+      $("loadAI").textContent="啟用 AI";
+    };
+
+    await aiCall("init");
+
+    aiReady=true;
+
+    $("aiStatus").textContent=
+      "本機 AI 已啟用，口味語意比對在此裝置執行。";
+
+    $("loadAI").textContent="AI 已啟用";
+
+  }catch(e){
+
+    stopWorker();
+
+    $("aiStatus").textContent=
+      "模型載入失敗，可重試或使用關鍵字推薦。";
+
+    $("loadAI").disabled=false;
+
+  }finally{
+
+    aiLoading=false;
+  }
+};
+
+/* 美食助手 */
+
+let mode="food";
+let busy=false;
+let nearby=[];
+let lastResults=[];
+let areaOptions=[];
+
+const ideas=[
+  ["雞腿便當",100,"中式",
+    ["午餐","晚餐"],"米飯 肉類 飽足"],
+
+  ["番茄蛋炒飯",85,"中式",
+    ["午餐","晚餐"],"米飯 蛋 清爽"],
+
+  ["粥品",65,"中式",
+    ["早餐","午餐","晚餐"],"清淡 熱食"],
+
+  ["烏龍麵",110,"日式",
+    ["午餐","晚餐"],"湯麵 清淡"],
+
+  ["蔬食便當",105,"輕食",
+    ["午餐","晚餐"],"蔬菜 素食"],
+
+  ["地瓜配豆漿",55,"輕食",
+    ["早餐"],"清淡 植物性"],
+
+  ["鍋貼",85,"中式",
+    ["午餐","晚餐"],"麵食 飽足"],
+
+  ["鮪魚三明治",70,"輕食",
+    ["早餐","午餐"],"清爽 方便"],
+
+  ["豬排飯",135,"日式",
+    ["午餐","晚餐"],"米飯 肉類 飽足"],
+
+  ["蔬菜湯麵",95,"中式",
+    ["午餐","晚餐"],"清淡 湯麵 蔬菜"],
+
+  ["烤吐司",45,"西式",
+    ["早餐"],"早餐 麵包"],
+
+  ["豆腐飯",90,"中式",
+    ["午餐","晚餐"],"豆腐 米飯 清淡"]
+
+].map((r,i)=>meal(r,"idea-"+i,false));
+
+function setBusy(v){
+  busy=v;
+
+  $("assistFields").disabled=v;
+  $("recommend").disabled=v;
+
+  document.querySelectorAll(
+    "#modes button,#areaChoices button"
+  ).forEach(b=>{
+    b.disabled=v;
+  });
+}
+
+function status(s){
+  $("assistStatus").textContent=s;
+}
+
+function modeTo(m){
+  if(busy)return;
+
+  mode=m;
+  lastResults=[];
+
+  $("recommendations").replaceChildren();
+
+  $("nearFields").hidden=m!=="near";
+
+  $("recommend").textContent=m==="near"
+    ? "✦ 重新篩選店家"
+    : "✦ 推薦餐食";
+
+  document.querySelectorAll(
+    "#modes button"
+  ).forEach(b=>{
+
+    b.classList.toggle(
+      "active",
+      b.dataset.mode===m
+    );
+  });
+
+  status(
+    m==="food"
+      ? "設定條件後即可推薦餐食。"
+      : "先尋找地區或使用目前位置。"
+  );
+}
+
+$("modes").onclick=e=>{
+  const b=e.target.closest("[data-mode]");
+
+  if(b)modeTo(b.dataset.mode);
+};
+
+/* 免費地區與店家搜尋 */
+
+const geoCache=new Map();
+const placeCache=new Map();
+
+let lastPlaceRequest=0;
+
+async function getJSON(url,init={}){
+
+  const c=new AbortController();
+
+  const timer=setTimeout(
+    ()=>c.abort(),
+    35000
+  );
+
+  try{
+
+    const res=await fetch(url,{
+      ...init,
+      signal:c.signal
+    });
+
+    if(!res.ok){
+      throw Error("HTTP "+res.status);
+    }
+
+    return await res.json();
+
+  }finally{
+
+    clearTimeout(timer);
   }
 }
 
-document.querySelectorAll("[data-view]").forEach(button => {
-  button.addEventListener("click", () => {
-    showView(button.dataset.view);
-  });
-});
+function areaLabel(p){
 
-$("brand").addEventListener("click", () => showView("picker"));
+  return [
+    ...new Set([
+      p.name,
+      p.street,
+      p.district,
+      p.city,
+      p.county,
+      p.state,
+      p.country
+    ].filter(Boolean))
+  ].join(" · ");
+}
+
+$("findArea").onclick=async()=>{
+
+  if(busy)return;
+
+  const q=$("area").value.trim();
+
+  if(!q){
+    status("請先輸入地區或地標。");
+    return;
+  }
+
+  setBusy(true);
+  status("正在尋找地區…");
+
+  $("areaChoices").replaceChildren();
+  $("recommendations").replaceChildren();
+
+  nearby=[];
+  lastResults=[];
+
+  try{
+
+    let features=geoCache.get(q);
+
+    if(!features){
+
+      const params=new URLSearchParams({
+        q,
+        limit:"5"
+      });
+
+      const r=await getJSON(
+        "https://photon.komoot.io/api/?"+params
+      );
+
+      features=(r.features||[])
+        .filter(f=>
+          f.geometry?.coordinates?.length>=2
+        )
+        .map(f=>({
+          lon:+f.geometry.coordinates[0],
+          lat:+f.geometry.coordinates[1],
+          label:areaLabel(
+            f.properties||{}
+          )||q
+        }))
+        .filter(f=>
+          Number.isFinite(f.lat) &&
+          Number.isFinite(f.lon)
+        );
+
+      geoCache.set(q,features);
+    }
+
+    $("areaChoices").innerHTML=
+      features.map((f,i)=>`
+        <button class="btn" data-area="${i}">
+          ${esc(f.label)}
+        </button>
+      `).join("");
+
+    areaOptions=features;
+
+    status(
+      features.length
+        ? "請選擇對應地區。"
+        : "找不到地區，請改用較完整的地名。"
+    );
+
+  }catch(e){
+
+    status(
+      "地區查詢暫時無法使用，請稍後重試。"
+    );
+
+  }finally{
+
+    setBusy(false);
+  }
+};
+
+$("areaChoices").onclick=e=>{
+
+  const b=e.target.closest("[data-area]");
+
+  if(b&&!busy){
+    fetchNearby(
+      areaOptions[+b.dataset.area]
+    );
+  }
+};
+
+$("locate").onclick=()=>{
+
+  if(busy)return;
+
+  if(!navigator.geolocation){
+
+    status(
+      "此瀏覽器無法提供位置，請輸入地區。"
+    );
+
+    return;
+  }
+
+  setBusy(true);
+
+  status("等待瀏覽器提供位置…");
+
+  navigator.geolocation.getCurrentPosition(
+
+    p=>{
+
+      setBusy(false);
+
+      $("areaChoices").replaceChildren();
+
+      fetchNearby({
+        lat:p.coords.latitude,
+        lon:p.coords.longitude,
+        label:"目前位置"
+      });
+
+    },
+
+    ()=>{
+
+      setBusy(false);
+
+      status(
+        "無法取得位置，請輸入地區或地標。"
+      );
+
+    },
+
+    {
+      timeout:12000,
+      maximumAge:60000
+    }
+  );
+};
+
+function distance(a,b,c,d){
+
+  const r=Math.PI/180;
+  const x=(c-a)*r;
+  const y=(d-b)*r;
+
+  const h=
+    Math.sin(x/2)**2+
+    Math.cos(a*r)*
+    Math.cos(c*r)*
+    Math.sin(y/2)**2;
+
+  return 6371000*2*Math.asin(
+    Math.sqrt(Math.min(1,h))
+  );
+}
+
+function placeCategory(c){
+
+  if(/chinese|taiwanese|noodle|dumpling/i.test(c)){
+    return "中式";
+  }
+
+  if(/japanese|sushi|ramen/i.test(c)){
+    return "日式";
+  }
+
+  if(/italian|burger|french|pizza|american/i.test(c)){
+    return "西式";
+  }
+
+  return "其他";
+}
+
+function readPlace(el,center){
+
+  const t=el.tags||{};
+
+  const lat=el.lat??el.center?.lat;
+  const lon=el.lon??el.center?.lon;
+
+  const name=
+    t["name:zh-Hant"]||
+    t.name||
+    t["name:zh"];
+
+  if(
+    !name ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon)
+  ){
+    return null;
+  }
+
+  const cuisine=t.cuisine||"";
+
+  return {
+    id:"osm:"+el.type+":"+el.id,
+    name,
+    kind:"place",
+    category:placeCategory(cuisine),
+    price:null,
+    priceSource:"unknown",
+    rating:null,
+    favorite:false,
+    enabled:false,
+    periods:[...periods],
+    tags:cuisine.replace(/;/g," "),
+    lat,
+    lon,
+
+    dist:distance(
+      center.lat,
+      center.lon,
+      lat,
+      lon
+    ),
+
+    url:
+      "https://www.openstreetmap.org/"+
+      el.type+"/"+el.id,
+
+    address:[
+      t["addr:city"],
+      t["addr:district"],
+      t["addr:street"],
+      t["addr:housenumber"]
+    ].filter(Boolean).join("")
+  };
+}
+
+async function fetchNearby(center){
+
+  if(!center||busy)return;
+
+  setBusy(true);
+
+  status(
+    "正在搜尋 "+center.label+" 附近店家…"
+  );
+
+  $("recommendations").replaceChildren();
+  lastResults=[];
+
+  try{
+
+    const k=center.lat.toFixed(4)+","+
+      center.lon.toFixed(4);
+
+    let rows=placeCache.get(k);
+
+    if(
+      !rows ||
+      Date.now()-rows.time>900000
+    ){
+
+      if(Date.now()-lastPlaceRequest<30000){
+
+        status(
+          "請間隔至少 30 秒再搜尋其他地區。"
+        );
+
+        return;
+      }
+
+      lastPlaceRequest=Date.now();
+
+      const lat=+center.lat.toFixed(6);
+      const lon=+center.lon.toFixed(6);
+
+      const query=
+        '[out:json][timeout:20];'+
+        'nwr(around:1000,'+lat+','+lon+')'+
+        '["amenity"~"^(restaurant|fast_food|cafe|food_court)$"]'+
+        '["name"];out center 100;';
+
+      const r=await getJSON(
+        "https://overpass.private.coffee/api/interpreter",
+        {
+          method:"POST",
+          body:new URLSearchParams({
+            data:query
+          })
+        }
+      );
+
+      if(r.remark){
+        throw Error("查詢未完成");
+      }
+
+      rows={
+        time:Date.now(),
+        elements:r.elements||[]
+      };
+
+      placeCache.set(k,rows);
+    }
+
+    nearby=rows.elements
+      .map(e=>readPlace(e,center))
+      .filter(Boolean)
+      .sort((a,b)=>a.dist-b.dist);
+
+    $("areaChoices").replaceChildren();
+
+    await recommend();
+
+  }catch(e){
+
+    nearby=[];
+
+    status(
+      "附近搜尋暫時失敗或逾時，請稍後重試。"
+    );
+
+  }finally{
+
+    setBusy(false);
+  }
+}
+
+/* 推薦排序 */
+
+function merged(m){
+
+  const saved=data.meals.find(
+    x=>x.id===m.id
+  );
+
+  return saved
+    ? {...m,...saved,dist:m.dist}
+    : m;
+}
+
+const splitWords=s=>
+  s.toLowerCase()
+   .split(/[\s,，、;；]+/)
+   .filter(Boolean);
+
+function textOf(m){
+
+  return [
+    m.name,
+    m.category,
+    m.tags||"",
+    ...(m.periods||[])
+  ].join(" ");
+}
+
+function lexical(m,words){
+
+  if(!words.length)return 0;
+
+  const s=textOf(m).toLowerCase();
+
+  return words.filter(
+    w=>s.includes(w)
+  ).length/words.length;
+}
+
+function dot(a,b){
+
+  return a.reduce(
+    (s,x,i)=>s+x*(b[i]||0),
+    0
+  );
+}
+
+async function recommend(){
+
+  const raw=$("assistBudget").value;
+
+  const budget=raw===""?null:Number(raw);
+
+  const period=$("assistPeriod").value;
+
+  const taste=$("taste").value.trim();
+
+  const words=splitWords(taste);
+
+  const excluded=splitWords(
+    $("exclude").value
+  );
+
+  const strict=$("knownOnly").checked;
+
+  let pool=mode==="food"
+    ? [
+        ...data.meals.filter(
+          m=>m.kind==="food"
+        ),
+        ...ideas
+      ].map(merged)
+    : nearby.map(merged);
+
+  const unique=new Set();
+
+  pool=pool.filter(m=>{
+
+    const k=mode==="near"
+      ? m.id
+      : m.name.trim().toLowerCase();
+
+    if(unique.has(k))return false;
+
+    unique.add(k);
+
+    if(
+      mode==="food" &&
+      period!=="不限" &&
+      !m.periods.includes(period)
+    ){
+      return false;
+    }
+
+    if(
+      budget!==null &&
+      m.price!=null &&
+      m.price>budget
+    ){
+      return false;
+    }
+
+    if(strict&&m.price==null){
+      return false;
+    }
+
+    if(excluded.some(w=>
+      textOf(m).toLowerCase().includes(w)
+    )){
+      return false;
+    }
+
+    return true;
+
+  }).slice(0,60);
+
+  let sem=null;
+
+  /* AI 語意比對 */
+
+  if(aiReady&&taste&&pool.length){
+
+    status("正在比對口味語意…");
+
+    try{
+
+      const vec=await aiCall(
+        "embed",
+        [taste,...pool.map(textOf)]
+      );
+
+      sem=vec.slice(1).map(
+        v=>dot(vec[0],v)
+      );
+
+    }catch(e){
+
+      status(
+        "AI 比對失敗，改用關鍵字排序。"
+      );
+    }
+  }
+
+  const maxDist=Math.max(
+    1,...pool.map(m=>m.dist||0)
+  );
+
+  lastResults=pool.map((m,i)=>{
+
+    const lex=lexical(m,words);
+
+    const match=sem
+      ? Math.max(0,sem[i])
+      : lex;
+
+    let score=match*2;
+
+    if(m.rating!=null){
+      score+=m.rating/5;
+    }
+
+    if(m.price!=null){
+
+      score+=budget!==null&&budget>0
+        ? Math.max(
+            0,
+            1-m.price/budget
+          )*.6
+        : .15;
+    }
+
+    if(mode==="near"&&m.dist!=null){
+
+      score+=Math.max(
+        0,
+        1-m.dist/Math.max(1000,maxDist)
+      )*.5;
+    }
+
+    const reasons=[];
+
+    if(words.length&&match>0){
+
+      reasons.push(
+        sem
+          ? "依口味語意比對"
+          : "符合偏好關鍵字"
+      );
+    }
+
+    if(m.price!=null){
+
+      reasons.push(
+        budget!==null
+          ? "價格在預算內"
+          : "有價格資料"
+      );
+
+    }else{
+
+      reasons.push("價格待確認");
+    }
+
+    if(m.rating!=null){
+
+      reasons.push(
+        "個人評分 "+m.rating+"/5"
+      );
+    }
+
+    if(m.dist!=null){
+
+      reasons.push(
+        "直線約 "+Math.round(m.dist)+" 公尺"
+      );
+    }
+
+    return {
+      m,
+      score,
+      reason:reasons.join(" · ")
+    };
+
+  }).sort(
+    (a,b)=>b.score-a.score
+  ).slice(0,5);
+
+  renderRecommendations();
+
+  status(
+    lastResults.length
+      ? "推薦 "+lastResults.length+" 項。"+
+        (
+          sem
+            ? "已使用本機 AI 語意排序。"
+            : "依已知資料與關鍵字排序。"
+        )
+      : "沒有符合條件的項目，請調整條件。"
+  );
+}
+
+$("recommend").onclick=async()=>{
+
+  if(busy)return;
+
+  if(mode==="near"&&!nearby.length){
+
+    status(
+      "請先尋找地區並選擇位置，或使用目前位置。"
+    );
+
+    return;
+  }
+
+  setBusy(true);
+
+  try{
+
+    await recommend();
+
+  }catch(e){
+
+    status("推薦失敗，請重試。");
+
+  }finally{
+
+    setBusy(false);
+  }
+};
+
+/* 顯示推薦卡片 */
+
+function renderRecommendations(){
+
+  $("recommendations").innerHTML=
+    lastResults.map(({m,reason},i)=>{
+
+      const saved=data.meals.find(
+        x=>x.id===m.id
+      );
+
+      const enabled=saved?.enabled;
+
+      const cp=
+        m.rating!=null &&
+        m.price!=null &&
+        m.price>0
+          ? "有個人評分與價格可參考"
+          : "CP 值資料不足";
+
+      const link=
+        m.url &&
+        /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/.test(m.url)
+          ? `
+            <a href="${esc(m.url)}"
+              target="_blank"
+              rel="noopener">
+              查看地圖
+            </a>
+          `
+          : "";
+
+      return `
+        <article class="item">
+
+          <div class="foodline">
+
+            ${tile(m)}
+
+            <div class="grow">
+              <h3>${esc(m.name)}</h3>
+              <p class="meta">${meta(m)}</p>
+            </div>
+
+          </div>
+
+          ${
+            m.address
+              ? `
+                <p class="meta">
+                  ${esc(m.address)}
+                </p>
+              `
+              : ""
+          }
+
+          <p class="reason">
+            ${esc(reason)}
+          </p>
+
+          <p class="meta">${cp}</p>
+
+          <div class="actions">
+
+            <button class="btn soft"
+              data-add="${i}"
+              ${enabled?"disabled":""}>
+              ${enabled?"已在轉盤":"加入轉盤"}
+            </button>
+
+            ${link}
+
+          </div>
+
+        </article>
+      `;
+
+    }).join("");
+}
+
+$("recommendations").onclick=e=>{
+
+  const b=e.target.closest("[data-add]");
+
+  if(!b||spinning)return;
+
+  const row=lastResults[
+    +b.dataset.add
+  ];
+
+  if(!row)return;
+
+  const m=row.m;
+
+  const existing=data.meals.find(
+    x=>x.id===m.id
+  );
+
+  if(existing){
+
+    existing.enabled=true;
+
+  }else{
+
+    data.meals.push({
+      ...m,
+      enabled:true,
+      favorite:false
+    });
+  }
+
+  save();
+  renderList();
+  refresh();
+  renderRecommendations();
+
+  toast("已加入轉盤");
+};
 
 /* 初始化 */
 
-$("today").textContent = new Intl.DateTimeFormat("zh-TW", {
-  month: "long",
-  day: "numeric",
-  weekday: "long"
-}).format(new Date());
-
-applyTheme();
-syncSettings();
-drawWheel(candidates());
-renderResult();
-renderMealList();
+theme();
+sync();
+draw(wheelPool());
+result();
+updateWheel();
+renderList();
 renderHistory();
-updateAvailability();
-saveData();
+modeTo("food");
+save();
 
 })();
 </script>
